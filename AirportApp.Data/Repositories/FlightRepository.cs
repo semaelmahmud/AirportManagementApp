@@ -1,4 +1,5 @@
 ﻿using AirportApp.Entities;
+using AirportApp.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace AirportApp.Data.Repositories;
@@ -24,6 +25,18 @@ public class FlightRepository : Repository<Flight>
             .Where(f => f.DepartureTime >= now)
             .OrderBy(f => f.DepartureTime)
             .Take(count)
+            .ToList();
+    }
+
+    /// <summary>Bilet satılabilecek uçuşlar: henüz kalkmamış, iptal edilmemiş.</summary>
+    public List<Flight> GetBookable()
+    {
+        using var db = new AirportDbContext();
+        DateTime now = DateTime.Now;
+        return Query(db)
+            .Where(f => f.DepartureTime > now &&
+                        (f.Status == FlightStatus.Scheduled || f.Status == FlightStatus.Delayed || f.Status == FlightStatus.Boarding))
+            .OrderBy(f => f.DepartureTime)
             .ToList();
     }
 }
