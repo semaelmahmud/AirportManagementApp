@@ -31,7 +31,10 @@ public class AssistantModule : XtraUserControl
         "Bagaj hakkı ne kadar?",
     };
 
-    public AssistantModule()
+    private readonly LabelControl _mode;
+
+    /// <param name="compact">true: Yardım panelinde kullanılır, büyük başlık gösterilmez.</param>
+    public AssistantModule(bool compact = false)
     {
         Dock = DockStyle.Fill;
         Padding = AppTheme.P(20, 12, 20, 12);
@@ -40,16 +43,15 @@ public class AssistantModule : XtraUserControl
         title.Appearance.Font = new Font("Georgia", 18f, FontStyle.Bold);
         title.Appearance.ForeColor = AppTheme.TextPrimary;
 
-        var mode = new LabelControl
+        _mode = new LabelControl
         {
-            Text = _assistant.UsesModel
-                ? $"✦ Model: {_assistant.ProviderName}   •   Yolcu adı, pasaport ve kart bilgisi modele gönderilmez."
-                : "✦ Çevrimdışı mod: kurallara dayalı cevaplar. Serbest sorular için appsettings.json'a Claude API anahtarı ekleyin veya Ollama'yı kurun.",
+            Text = _assistant.UsesModel ? $"✦ {_assistant.ProviderName}: bağlantı kontrol ediliyor..." : OfflineText,
             Dock = DockStyle.Top,
             AutoSizeMode = LabelAutoSizeMode.Vertical,
             Padding = AppTheme.P(0, 0, 0, 10),
         };
-        mode.Appearance.ForeColor = AppTheme.GoldText;
+        _mode.Appearance.ForeColor = AppTheme.GoldText;
+        var mode = _mode;
 
         // Hazır sorular
         var chips = new FlowLayoutPanel { Dock = DockStyle.Top, Height = AppTheme.S(48), WrapContents = false };
@@ -81,9 +83,27 @@ public class AssistantModule : XtraUserControl
         Controls.Add(inputRow);
         Controls.Add(chips);
         Controls.Add(mode);
-        Controls.Add(title);
+        if (!compact) Controls.Add(title);
 
         AddBubble("Merhaba! Uçuşlar, bagaj ve check-in kuralları veya günün özeti hakkında soru sorabilirsiniz.", fromUser: false);
+    }
+
+    private const string OfflineText =
+        "✦ Çevrimdışı mod: kurallara dayalı cevaplar. Serbest sorular için Ollama'yı kurun veya Claude API anahtarı ekleyin.";
+
+    /// <summary>Ekran açılınca modelin gerçekten çalışıp çalışmadığını kontrol eder ve durumu yazar.</summary>
+    protected override async void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (DesignMode || !_assistant.UsesModel) return;
+
+        bool available = await _assistant.IsModelAvailableAsync();
+        if (IsDisposed) return;
+        _mode.Text = available
+            ? $"✦ Bağlı: {_assistant.ProviderName}   •   Yolcu adı, pasaport ve kart bilgisi modele gönderilmez."
+            : $"⚠ {_assistant.ProviderName} ayarlı ama çalışmıyor (kurulu değil veya kapalı). " +
+              "Sorular çevrimdışı modda cevaplanacak.";
+        _mode.Appearance.ForeColor = available ? AppTheme.GoldText : AppTheme.Danger;
     }
 
     /// <summary>Soruyu gönderir; cevap gelene kadar "yazıyor..." balonu gösterir.</summary>

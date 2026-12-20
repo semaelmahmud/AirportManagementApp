@@ -37,6 +37,9 @@ public static partial class L
         Add("enum.FeedbackStatus.New", "Yeni", "New", "جديد", "Nuevo", "Nuovo", "Nouveau", "Новый", "Neu", "Nieuw", "신규");
         Add("enum.FeedbackStatus.InProgress", "İnceleniyor", "In progress", "قيد المراجعة", "En curso", "In lavorazione", "En cours", "В работе", "In Bearbeitung", "In behandeling", "처리 중");
         Add("enum.FeedbackStatus.Resolved", "Çözüldü", "Resolved", "تم الحل", "Resuelto", "Risolto", "Résolu", "Решено", "Gelöst", "Opgelost", "해결됨");
+        Add("ml.Olumlu", "Olumlu", "Positive", "إيجابي", "Positivo", "Positivo", "Positif", "Позитивный", "Positiv", "Positief", "긍정");
+        Add("ml.Olumsuz", "Olumsuz", "Negative", "سلبي", "Negativo", "Negativo", "Négatif", "Негативный", "Negativ", "Negatief", "부정");
+        Add("ml.Nötr", "Nötr", "Neutral", "محايد", "Neutral", "Neutrale", "Neutre", "Нейтральный", "Neutral", "Neutraal", "중립");
         Add("enum.PaymentMethod.Card", "Kart", "Card", "بطاقة", "Tarjeta", "Carta", "Carte", "Карта", "Karte", "Kaart", "카드");
         Add("enum.PaymentMethod.Cash", "Nakit", "Cash", "نقدًا", "Efectivo", "Contanti", "Espèces", "Наличные", "Bar", "Contant", "현금");
     }

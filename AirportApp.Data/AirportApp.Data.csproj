@@ -12,6 +12,8 @@
     <!-- appsettings.json dosyasını ve ortam değişkenlerini okumak için -->
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
+    <!-- ML.NET: Microsoft'un C# makine öğrenmesi kütüphanesi (duygu analizi, konu sınıflandırma) -->
+    <PackageReference Include="Microsoft.ML" Version="5.0.1" />
   </ItemGroup>
 
   <ItemGroup>

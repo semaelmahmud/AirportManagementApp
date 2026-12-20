@@ -25,6 +25,10 @@ public class AssistantService
     public string ProviderName => _provider.Name;
     public bool UsesModel => _provider.IsModel;
 
+    /// <summary>Ayarlı model şu an gerçekten çalışıyor mu?</summary>
+    public Task<bool> IsModelAvailableAsync(CancellationToken cancellationToken = default) =>
+        _provider.IsModel ? _provider.IsAvailableAsync(cancellationToken) : Task.FromResult(false);
+
     /// <summary>Soruyu cevaplar. languageName: cevabın dili (örnek "Türkçe", "English").</summary>
     public async Task<string> AskAsync(string question, string languageName, CancellationToken cancellationToken = default)
     {

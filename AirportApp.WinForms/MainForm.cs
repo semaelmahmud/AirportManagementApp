@@ -116,7 +116,7 @@ public class MainForm : XtraForm
         bar.Controls.Add(close);
 
         // Asistan ekranı bir kez oluşturulur; ekran değişse de konuşma geçmişi korunur.
-        panel.Controls.Add(new AssistantModule { Dock = DockStyle.Fill });
+        panel.Controls.Add(new AssistantModule(compact: true) { Dock = DockStyle.Fill });
         panel.Controls.Add(bar);
         return panel;
     }

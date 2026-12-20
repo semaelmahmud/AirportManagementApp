@@ -9,6 +9,8 @@ public class OfflineProvider : IAiProvider
     public string Name => "Çevrimdışı mod";
     public bool IsModel => false;
 
+    public Task<bool> IsAvailableAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+
     public Task<string> AskAsync(string systemPrompt, string userMessage, CancellationToken cancellationToken) =>
         Task.FromResult(string.Empty);
 }

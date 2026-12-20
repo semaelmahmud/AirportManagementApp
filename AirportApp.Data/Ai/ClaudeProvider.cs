@@ -25,6 +25,10 @@ public class ClaudeProvider : IAiProvider
     public string Name => $"Claude ({_model})";
     public bool IsModel => true;
 
+    /// <summary>Anahtar varsa kullanılabilir kabul edilir (gereksiz ücretli istek atmamak için deneme yapılmaz).</summary>
+    public Task<bool> IsAvailableAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(!string.IsNullOrWhiteSpace(_apiKey));
+
     public async Task<string> AskAsync(string systemPrompt, string userMessage, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint);

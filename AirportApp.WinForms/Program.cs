@@ -80,6 +80,7 @@ namespace AirportApp.WinForms
                         DataSeeder.Seed(db);
                         DataSeeder.SeedFeedback(db);
                         CurrencyService.Refresh();   // TCMB kurları (internet yoksa önbellek/yaklaşık)
+                        _ = AirportApp.Data.Ml.FeedbackAnalyzer.Instance;   // ML.NET modellerini şimdi eğit
                     }
                     catch (Exception ex)
                     {

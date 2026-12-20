@@ -22,6 +22,24 @@ public class OllamaProvider : IAiProvider
     public string Name => $"Ollama ({_model})";
     public bool IsModel => true;
 
+    /// <summary>Ollama'nın model listesini ister (en fazla 2 sn). Cevap geliyorsa Ollama çalışıyordur.</summary>
+    public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(2));
+            using var response = await Http.GetAsync($"{_baseUrl}/api/tags", timeout.Token);
+            if (!response.IsSuccessStatusCode) return false;
+            string json = await response.Content.ReadAsStringAsync(timeout.Token);
+            return json.Contains(_model.Split(':')[0], StringComparison.OrdinalIgnoreCase);   // model indirilmiş mi?
+        }
+        catch
+        {
+            return false;   // Ollama kurulu değil / kapalı
+        }
+    }
+
     public async Task<string> AskAsync(string systemPrompt, string userMessage, CancellationToken cancellationToken)
     {
         var body = new

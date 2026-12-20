@@ -1,4 +1,5 @@
 ﻿using AirportApp.Data.Ai;
+using AirportApp.Data.Ml;
 using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
 using AirportApp.Entities;
@@ -8,6 +9,7 @@ using AirportApp.WinForms.Forms;
 using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.Data;
+using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -32,12 +34,23 @@ public class FeedbackModule : CrudModule<Feedback>
         (nameof(Feedback.CreatedAt), "Tarih"),
     };
 
+    private const string MlColumn = "MlSentiment";
+
     protected override void CustomizeColumns(GridView view)
     {
         view.Columns[nameof(Feedback.CreatedAt)].SortOrder = ColumnSortOrder.Descending;
+
+        // Veritabanında olmayan, ML.NET'in her satır için hesapladığı sütun ("unbound column").
+        var ml = view.Columns.AddVisible(MlColumn, "Duygu (ML)");
+        ml.UnboundType = UnboundColumnType.String;
+        ml.VisibleIndex = 2;
+        view.CustomUnboundColumnData += OnMlColumnData;
         view.RowCellStyle += (s, e) =>
         {
-            if (e.Column.FieldName == nameof(Feedback.Stars))
+            if (e.Column.FieldName == MlColumn && e.CellValue is string mood)
+                e.Appearance.ForeColor = mood.StartsWith("✓") ? Color.FromArgb(76, 175, 80)        // olumlu yeşil
+                                       : mood.StartsWith("✗") ? AppTheme.Danger : AppTheme.TextMuted;
+            else if (e.Column.FieldName == nameof(Feedback.Stars))
                 e.Appearance.ForeColor = AppTheme.GoldText;                       // yıldızlar altın
             else if (e.Column.FieldName == nameof(Feedback.Type) && e.CellValue is FeedbackType.Complaint)
                 e.Appearance.ForeColor = AppTheme.Danger;                         // şikayet kırmızı
@@ -46,9 +59,19 @@ public class FeedbackModule : CrudModule<Feedback>
         };
     }
 
+    /// <summary>ML sütununun değeri: satırdaki geri bildirimin konusu + mesajı modele verilir.</summary>
+    private static void OnMlColumnData(object sender, CustomColumnDataEventArgs e)
+    {
+        if (e.Column.FieldName != MlColumn || !e.IsGetData || e.Row is not Feedback feedback) return;
+        var analysis = FeedbackAnalyzer.Instance.Analyze($"{feedback.Subject}. {feedback.Message}");
+        string symbol = analysis.Sentiment switch { TrainingData.Positive => "✓", TrainingData.Negative => "✗", _ => "•" };
+        e.Value = $"{symbol} {L.T("ml." + analysis.Sentiment)}  %{analysis.SentimentConfidence * 100:0}";
+    }
+
     protected override IEnumerable<SimpleButton> ExtraButtons() => new[]
     {
         AppTheme.Button("Yanıtla", (s, e) => Respond()),
+        AppTheme.Button("ML Modeli", (s, e) => ShowModelInfo()),
         AppTheme.Button("✦ Yapay Zeka ile Özetle", (s, e) => _ = SummarizeAsync()),
     };
 
@@ -56,12 +79,30 @@ public class FeedbackModule : CrudModule<Feedback>
     {
         var stats = FeedbackService.Stats(items);
         string average = stats.AverageRating is double avg ? $"★ {avg:0.0} / 5" : "★ -";
+        int negative = items.Count(f => FeedbackAnalyzer.Instance.Analyze($"{f.Subject}. {f.Message}").Sentiment == TrainingData.Negative);
         return $"{L.T("common.records", items.Count)}   •   {average}   •   {stats.Complaints} şikayet   •   " +
-               $"{stats.Suggestions} öneri   •   {stats.Open} açık kayıt";
+               $"{stats.Suggestions} öneri   •   {stats.Open} açık kayıt   •   ML: {negative} olumsuz";
     }
 
     protected override EditFormBase<Feedback> CreateEditor(Feedback entity, bool isNew) =>
         new FeedbackEditForm(entity, isNew);
+
+    /// <summary>ML.NET modellerinin nasıl eğitildiğini ve doğruluğunu gösterir (sunum ve rapor için).</summary>
+    private void ShowModelInfo()
+    {
+        var analyzer = FeedbackAnalyzer.Instance;
+        string text =
+            "ML.NET (Microsoft.ML) — uygulama içinde çalışan makine öğrenmesi\n\n" +
+            $"• Eğitim verisi: {analyzer.SampleCount} örnek geri bildirim cümlesi (AirportApp.Data/Ml/TrainingData.cs)\n" +
+            "• Özellik çıkarımı: FeaturizeText (kelime ve harf grupları → sayı vektörü)\n" +
+            "• Algoritma: SdcaMaximumEntropy (çok sınıflı sınıflandırma)\n\n" +
+            $"1) Duygu analizi (Olumlu / Olumsuz / Nötr)\n   5 katlı çapraz doğrulama doğruluğu: %{analyzer.SentimentAccuracy * 100:0}\n\n" +
+            $"2) Konu sınıflandırma (8 kategori)\n   5 katlı çapraz doğrulama doğruluğu: %{analyzer.CategoryAccuracy * 100:0}\n\n" +
+            "Not: Eğitim verisi küçük olduğu için doğruluk sınırlıdır; daha fazla örnekle artar.\n" +
+            "İnternet veya API anahtarı gerekmez; model her açılışta bilgisayarda eğitilir.";
+        using var viewer = new TextViewerForm("ML.NET Modeli", text);
+        viewer.ShowDialog(FindForm());
+    }
 
     private void Respond()
     {

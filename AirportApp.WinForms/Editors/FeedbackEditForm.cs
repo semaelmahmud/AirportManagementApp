@@ -1,7 +1,9 @@
-﻿using AirportApp.Data.Repositories;
+﻿using AirportApp.Data.Ml;
+using AirportApp.Data.Repositories;
 using AirportApp.Entities;
 using AirportApp.Entities.Enums;
 using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -24,11 +26,13 @@ public class FeedbackEditForm : EditFormBase<Feedback>
     private readonly TextEdit _contactName = new();
     private readonly TextEdit _subject = new();
     private readonly MemoEdit _message = new() { Height = AppTheme.S(140) };
+    private readonly SimpleButton _analyze;
+    private readonly LabelControl _mlResult = new() { AutoSizeMode = LabelAutoSizeMode.Vertical };
 
     public FeedbackEditForm(Feedback feedback, bool isNew)
         : base(isNew ? "Yeni Geri Bildirim" : "Geri Bildirimi Düzenle", feedback)
     {
-        ClientSize = AppTheme.S(620, 640);
+        ClientSize = AppTheme.S(620, 720);
         EditorHelper.SetupEnum<FeedbackType>(_type);
         var ratings = Enumerable.Range(1, Feedback.MaxRating).Reverse()
             .Select(r => new RatingOption(r, $"{new string('★', r)}{new string('☆', Feedback.MaxRating - r)}  ({r})")).ToList();
@@ -43,6 +47,9 @@ public class FeedbackEditForm : EditFormBase<Feedback>
         _subject.Properties.MaxLength = 150;
         _message.Properties.MaxLength = 2000;
 
+        _analyze = AppTheme.Button("✦ ML ile analiz et", (s, e) => Analyze());
+        _mlResult.Appearance.ForeColor = AppTheme.GoldText;
+
         // Değerlendirme değilse puan kutusu kapalı.
         _type.EditValueChanged += (s, e) => _rating.Enabled = _type.EditValue is FeedbackType.Review;
     }
@@ -56,6 +63,26 @@ public class FeedbackEditForm : EditFormBase<Feedback>
         AddField("Gönderen (kayıtsız)", _contactName);
         AddField("Konu", _subject);
         AddField("Mesaj", _message);
+        AddField(" ", _analyze);
+        AddField(" ", _mlResult);
+    }
+
+    /// <summary>
+    /// ML.NET modeline konu + mesajı verir: duyguyu gösterir, kategori boşsa tahmini kategoriyi seçer.
+    /// </summary>
+    private void Analyze()
+    {
+        string text = $"{_subject.Text}. {_message.Text}".Trim(' ', '.');
+        if (text.Length < 5)
+        {
+            _mlResult.Text = "Önce konu ve mesajı yazın.";
+            return;
+        }
+        var result = FeedbackAnalyzer.Instance.Analyze(text);
+        if (string.IsNullOrWhiteSpace(_category.Text) && Categories.Contains(result.Category))
+            _category.Text = result.Category;
+        _mlResult.Text = $"Duygu: {L.T("ml." + result.Sentiment)} (%{result.SentimentConfidence * 100:0})   •   " +
+                         $"Konu: {result.Category} (%{result.CategoryConfidence * 100:0})";
     }
 
     protected override void ReadFromEntity()
