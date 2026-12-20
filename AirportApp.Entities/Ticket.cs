@@ -27,6 +27,9 @@ public class Ticket : BaseEntity
 
     public DateTime PurchasedAt { get; set; } = DateTime.Now;
 
+    /// <summary>Biletin ödemesi (bire-bir ilişki). Ödenmemişse null.</summary>
+    public Payment? Payment { get; set; }
+
     /// <summary>Bu bilete bağlı bagajlar.</summary>
     public ICollection<Baggage> Baggages { get; set; } = new List<Baggage>();
 

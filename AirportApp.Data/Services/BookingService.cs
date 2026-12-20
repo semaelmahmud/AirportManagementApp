@@ -85,8 +85,31 @@ public class BookingService
     // Durum değişiklikleri. Kurallar Ticket sınıfının içinde (MarkAsPaid, CheckIn, Cancel);
     // burada sadece kaydı bulup ilgili metodu çağırıyoruz. Action<Ticket>: metodu parametre olarak geçmek.
     public void Pay(int ticketId) => ChangeTicket(ticketId, t => t.MarkAsPaid());
-    public void CheckIn(int ticketId) => ChangeTicket(ticketId, t => t.CheckIn());
     public void Cancel(int ticketId) => ChangeTicket(ticketId, t => t.Cancel());
+
+    /// <summary>Check-in kalkıştan en erken kaç saat önce açılır.</summary>
+    public static readonly TimeSpan CheckInOpensBefore = TimeSpan.FromHours(24);
+
+    /// <summary>
+    /// Check-in: bilet ödenmiş olmalı (Ticket.CheckIn kuralı) ve kalkışa 24 saatten az kalmış olmalı.
+    /// </summary>
+    public void CheckIn(int ticketId)
+    {
+        using var db = new AirportDbContext();
+        Ticket ticket = db.Tickets.Include(t => t.Flight).FirstOrDefault(t => t.Id == ticketId)
+            ?? throw new BusinessRuleException("Bilet bulunamadı.");
+
+        TimeSpan untilDeparture = ticket.Flight.DepartureTime - DateTime.Now;
+        if (untilDeparture <= TimeSpan.Zero)
+            throw new BusinessRuleException("Uçuş kalkmış, check-in yapılamaz.");
+        if (untilDeparture > CheckInOpensBefore)
+            throw new BusinessRuleException(
+                $"Check-in kalkıştan 24 saat önce açılır. (Kalkış: {ticket.Flight.DepartureTime:dd.MM.yyyy HH:mm})");
+
+        try { ticket.CheckIn(); }
+        catch (InvalidOperationException ex) { throw new BusinessRuleException(ex.Message, ex); }
+        db.SaveChanges();
+    }
 
     private static void ChangeTicket(int ticketId, Action<Ticket> change)
     {

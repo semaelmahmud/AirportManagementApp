@@ -43,4 +43,13 @@ public static class FareCalculator
     /// <summary>Koltuk sınıfına göre son fiyat.</summary>
     public static decimal ForSeatClass(decimal economyPrice, SeatClass seatClass) =>
         seatClass == SeatClass.Business ? Math.Round(economyPrice * BusinessMultiplier) : economyPrice;
+
+    /// <summary>Fazla bagaj ücreti (kg başına).</summary>
+    public const decimal ExcessBaggagePerKg = 300m;
+
+    /// <summary>Ücretsiz hakkı (23 kg) aşan her kg için ücret. Örnek: 26,5 kg → 4 kg × 300 = 1.200 ₺.</summary>
+    public static decimal ExcessBaggageFee(decimal weightKg) =>
+        weightKg > Baggage.FreeAllowanceKg
+            ? Math.Ceiling(weightKg - Baggage.FreeAllowanceKg) * ExcessBaggagePerKg
+            : 0m;
 }
