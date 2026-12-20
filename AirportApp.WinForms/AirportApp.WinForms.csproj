@@ -9,8 +9,23 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Sadece geliştirme sırasında migration komutları için gerekli -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AirportApp.Entities\AirportApp.Entities.csproj" />
     <ProjectReference Include="..\AirportApp.Data\AirportApp.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Gizli ayar dosyası: varsa .exe'nin yanına kopyalanır. Repoya yüklenmez. -->
+    <None Include="appsettings.json" Condition="Exists('appsettings.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

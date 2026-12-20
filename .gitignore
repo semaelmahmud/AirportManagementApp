@@ -485,3 +485,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# --- AirportApp: gizli ayarlar ---
+# Bağlantı dizesi ve API anahtarları bu dosyada tutulur; föy kuralı gereği repoya yüklenmez.
+# Örnek dosya (appsettings.example.json) repoda kalır.
+appsettings.json
