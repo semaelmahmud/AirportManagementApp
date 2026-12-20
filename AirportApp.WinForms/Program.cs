@@ -1,5 +1,8 @@
 ﻿using AirportApp.Data;
 using AirportApp.Data.Seed;
+using System.Globalization;
+using AirportApp.WinForms.Theme;
+using DevExpress.XtraEditors;
 using Microsoft.EntityFrameworkCore;
 
 namespace AirportApp.WinForms
@@ -10,12 +13,20 @@ namespace AirportApp.WinForms
         [STAThread]
         static void Main()
         {
+            // Uygulama dili Türkçe: tarihler "20 Aralık 2026", sayılar "1.250,50" biçiminde görünür.
+            var turkish = new CultureInfo("tr-TR");
+            CultureInfo.DefaultThreadCurrentCulture = turkish;
+            CultureInfo.DefaultThreadCurrentUICulture = turkish;
+            Thread.CurrentThread.CurrentCulture = turkish;
+            Thread.CurrentThread.CurrentUICulture = turkish;
+
             ApplicationConfiguration.Initialize();
+            AppTheme.Apply();   // DevExpress teması ve yazı tipi
 
             // Veritabanı hazır değilse uygulamayı açmanın anlamı yok.
             if (!PrepareDatabase()) return;
 
-            Application.Run(new Form1());
+            Application.Run(new MainForm());
         }
 
         /// <summary>
@@ -33,7 +44,7 @@ namespace AirportApp.WinForms
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                XtraMessageBox.Show(
                     "Veritabanı hazırlanamadı:" + Environment.NewLine + Environment.NewLine + ex.Message,
                     "Airport Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
