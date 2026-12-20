@@ -1,0 +1,144 @@
+﻿using AirportApp.Data;
+using AirportApp.Data.Repositories;
+using AirportApp.Data.Services;
+using AirportApp.Entities;
+using AirportApp.Entities.Enums;
+using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Theme;
+using DevExpress.Utils;
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Grid;
+
+namespace AirportApp.WinForms.Modules;
+
+/// <summary>
+/// Satılan biletlerin listesi. Bilet düzenlenmez; durumu değiştirilir:
+/// Ödeme Al (Rezerve → Ödendi), Check-in (Ödendi → Check-in), İptal Et.
+/// </summary>
+public class TicketsModule : XtraUserControl
+{
+    private readonly TicketRepository _repository = new();
+    private readonly BookingService _booking = new();
+    private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
+    private readonly GridView _view;
+    private readonly LabelControl _countLabel = new() { Dock = DockStyle.Bottom };
+
+    public TicketsModule()
+    {
+        Dock = DockStyle.Fill;
+        Padding = AppTheme.P(20, 12, 20, 12);
+
+        _view = new GridView(_grid);
+        _grid.MainView = _view;
+        GridHelper.Configure(_view);
+        AddColumns();
+
+        var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(64) };
+        var title = new LabelControl { Text = "Biletler", Dock = DockStyle.Left, AutoSizeMode = LabelAutoSizeMode.Horizontal };
+        title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
+        title.Appearance.ForeColor = AppTheme.TextLight;
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            AutoSize = true,
+            WrapContents = false,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = AppTheme.P(0, 12, 0, 0),
+        };
+        buttons.Controls.Add(AppTheme.AccentButton("Check-in", (s, e) => Change(_booking.CheckIn, "Check-in yapılsın mı?")));
+        buttons.Controls.Add(AppTheme.Button("Ödeme Al", (s, e) => Change(_booking.Pay, "Ödeme alındı olarak işaretlensin mi?")));
+        buttons.Controls.Add(AppTheme.Button("İptal Et", (s, e) => Change(_booking.Cancel, "Bilet iptal edilsin mi? Koltuk boşa çıkar.")));
+        buttons.Controls.Add(AppTheme.Button("Yenile", (s, e) => RefreshData()));
+        header.Controls.Add(title);
+        header.Controls.Add(buttons);
+
+        _countLabel.Appearance.ForeColor = AppTheme.TextMuted;
+        _countLabel.Padding = AppTheme.P(2, 8, 0, 0);
+
+        Controls.Add(_grid);
+        Controls.Add(header);
+        Controls.Add(_countLabel);
+    }
+
+    private void AddColumns()
+    {
+        _view.Columns.AddVisible(nameof(Ticket.TicketNumber), "Bilet No");
+        _view.Columns.AddVisible("Passenger.FullName", "Yolcu");
+        _view.Columns.AddVisible("Flight.FlightNumber", "Uçuş");
+        _view.Columns.AddVisible("Flight.DepartureAirport.IataCode", "Nereden");
+        _view.Columns.AddVisible("Flight.ArrivalAirport.IataCode", "Nereye");
+        _view.Columns.AddVisible("Flight.DepartureTime", "Kalkış");
+        _view.Columns.AddVisible(nameof(Ticket.SeatNumber), "Koltuk");
+        _view.Columns.AddVisible(nameof(Ticket.SeatClass), "Sınıf");
+        var price = _view.Columns.AddVisible(nameof(Ticket.Price), "Fiyat");
+        price.DisplayFormat.FormatType = FormatType.Numeric;
+        price.DisplayFormat.FormatString = "#,##0 ₺";
+        _view.Columns.AddVisible(nameof(Ticket.Status), "Durum");
+        _view.Columns.AddVisible(nameof(Ticket.PurchasedAt), "Satış Zamanı");
+
+        // Durum renkleri: iptal kırmızı, check-in açık mor, rezerve (ödenmemiş) soluk.
+        _view.RowCellStyle += (s, e) =>
+        {
+            if (e.Column.FieldName != nameof(Ticket.Status) || e.CellValue is not TicketStatus status) return;
+            e.Appearance.ForeColor = status switch
+            {
+                TicketStatus.Cancelled => AppTheme.Danger,
+                TicketStatus.CheckedIn => AppTheme.AccentLight,
+                TicketStatus.Reserved => AppTheme.TextMuted,
+                _ => e.Appearance.ForeColor
+            };
+        };
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (!DesignMode) RefreshData();
+    }
+
+    private void RefreshData()
+    {
+        try
+        {
+            var tickets = _repository.GetAll();
+            _grid.DataSource = tickets;
+            _countLabel.Text = $"{tickets.Count} bilet";
+        }
+        catch (Exception ex)
+        {
+            Show(ex.Message, MessageBoxIcon.Error);
+        }
+    }
+
+    /// <summary>
+    /// Seçili bilete bir işlem uygular. "action" parametresi bir metottur (Action&lt;int&gt;):
+    /// _booking.Pay, _booking.CheckIn veya _booking.Cancel geçilir.
+    /// </summary>
+    private void Change(Action<int> action, string question)
+    {
+        if (_view.GetFocusedRow() is not Ticket ticket) return;
+        var answer = XtraMessageBox.Show(FindForm(), $"{ticket.TicketNumber} - {ticket.Passenger.FullName}{Environment.NewLine}{question}",
+            "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        try
+        {
+            action(ticket.Id);
+            int row = _view.FocusedRowHandle;
+            RefreshData();
+            _view.FocusedRowHandle = row;   // aynı satırda kal
+        }
+        catch (BusinessRuleException ex)
+        {
+            Show(ex.Message, MessageBoxIcon.Warning);
+        }
+        catch (Exception ex)
+        {
+            Show(ex.Message, MessageBoxIcon.Error);
+        }
+    }
+
+    private void Show(string message, MessageBoxIcon icon) =>
+        XtraMessageBox.Show(FindForm(), message, "Biletler", MessageBoxButtons.OK, icon);
+}
