@@ -8,4 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AirportApp.Entities\AirportApp.Entities.csproj" />
+    <ProjectReference Include="..\AirportApp.Data\AirportApp.Data.csproj" />
+  </ItemGroup>
+
 </Project>

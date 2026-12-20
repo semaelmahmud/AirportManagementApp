@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="AirportApp.Data/AirportApp.Data.csproj" />
+  <Project Path="AirportApp.Entities/AirportApp.Entities.csproj" />
   <Project Path="AirportApp.WinForms/AirportApp.WinForms.csproj" />
 </Solution>
