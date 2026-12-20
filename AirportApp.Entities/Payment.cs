@@ -1,4 +1,4 @@
-using AirportApp.Entities.Common;
+﻿using AirportApp.Entities.Common;
 using AirportApp.Entities.Enums;
 
 namespace AirportApp.Entities;

@@ -11,6 +11,8 @@
   <ItemGroup>
     <!-- DevExpress WinForms bileşenleri: GridControl, AccordionControl, LayoutControl, editörler -->
     <PackageReference Include="DevExpress.Win" Version="26.1.7" />
+    <!-- DevExpress raporlama (e-bilet, satış raporu, PDF) ve grafikler -->
+    <PackageReference Include="DevExpress.Win.Reporting" Version="26.1.7" />
     <!-- Sadece geliştirme sırasında migration komutları için gerekli -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>

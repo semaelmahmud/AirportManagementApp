@@ -1,4 +1,4 @@
-namespace AirportApp.Entities.Rules;
+﻿namespace AirportApp.Entities.Rules;
 
 /// <summary>
 /// Kart bilgisi kontrolleri. Gerçek bankaya bağlanmaz; sadece bilginin

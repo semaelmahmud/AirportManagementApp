@@ -5,6 +5,7 @@ using AirportApp.Entities;
 using AirportApp.Entities.Enums;
 using AirportApp.Entities.Rules;
 using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Forms;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
@@ -55,7 +56,7 @@ public class CheckInModule : XtraUserControl
         _info.Appearance.Font = new Font("Segoe UI", 11f);
         _info.Text = "Yolcuyu bulmak için bilet veya pasaport numarasını yazıp Enter'a basın.";
 
-        _payButton = AppTheme.Button("Ödeme Al", (s, e) => RunTicketAction(_booking.Pay));
+        _payButton = AppTheme.Button("Ödeme Al", (s, e) => TakePayment());
         _checkInButton = AppTheme.AccentButton("Check-in Yap", (s, e) => RunTicketAction(_booking.CheckIn));
         var actionRow = Row(_checkInButton, _payButton);
 
@@ -191,6 +192,16 @@ public class CheckInModule : XtraUserControl
         catch (BusinessRuleException ex)
         {
             XtraMessageBox.Show(FindForm(), ex.Message, "Check-in", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void TakePayment()
+    {
+        if (_ticket is null) return;
+        if (PaymentForm.ShowFor(FindForm(), _ticket.Id, $"Bilet {_ticket.TicketNumber}  •  {_ticket.Passenger.FullName}", _ticket.Price))
+        {
+            _ticket = _baggageService.FindTicket(_ticket.TicketNumber);
+            ShowTicket();
         }
     }
 

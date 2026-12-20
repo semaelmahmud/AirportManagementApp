@@ -1,4 +1,4 @@
-namespace AirportApp.Entities.Enums;
+﻿namespace AirportApp.Entities.Enums;
 
 /// <summary>Kullanıcı rolü.</summary>
 public enum UserRole

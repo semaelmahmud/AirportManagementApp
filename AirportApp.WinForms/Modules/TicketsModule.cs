@@ -4,6 +4,8 @@ using AirportApp.Data.Services;
 using AirportApp.Entities;
 using AirportApp.Entities.Enums;
 using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Forms;
+using AirportApp.WinForms.Reports;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
@@ -46,8 +48,9 @@ public class TicketsModule : XtraUserControl
             FlowDirection = FlowDirection.RightToLeft,
             Padding = AppTheme.P(0, 12, 0, 0),
         };
-        buttons.Controls.Add(AppTheme.AccentButton("Check-in", (s, e) => Change(_booking.CheckIn, "Check-in yapılsın mı?")));
-        buttons.Controls.Add(AppTheme.Button("Ödeme Al", (s, e) => Change(_booking.Pay, "Ödeme alındı olarak işaretlensin mi?")));
+        buttons.Controls.Add(AppTheme.AccentButton("E-Bilet", (s, e) => ShowETicket()));
+        buttons.Controls.Add(AppTheme.Button("Check-in", (s, e) => Change(_booking.CheckIn, "Check-in yapılsın mı?")));
+        buttons.Controls.Add(AppTheme.Button("Ödeme Al", (s, e) => TakePayment()));
         buttons.Controls.Add(AppTheme.Button("İptal Et", (s, e) => Change(_booking.Cancel, "Bilet iptal edilsin mi? Koltuk boşa çıkar.")));
         buttons.Controls.Add(AppTheme.Button("Yenile", (s, e) => RefreshData()));
         header.Controls.Add(title);
@@ -113,7 +116,7 @@ public class TicketsModule : XtraUserControl
 
     /// <summary>
     /// Seçili bilete bir işlem uygular. "action" parametresi bir metottur (Action&lt;int&gt;):
-    /// _booking.Pay, _booking.CheckIn veya _booking.Cancel geçilir.
+    /// _booking.CheckIn veya _booking.Cancel geçilir.
     /// </summary>
     private void Change(Action<int> action, string question)
     {
@@ -136,6 +139,30 @@ public class TicketsModule : XtraUserControl
         catch (Exception ex)
         {
             Show(ex.Message, MessageBoxIcon.Error);
+        }
+    }
+
+    /// <summary>Seçili biletin e-biletini (PDF'e aktarılabilir) gösterir.</summary>
+    private void ShowETicket()
+    {
+        if (_view.GetFocusedRow() is Ticket ticket)
+            ReportViewer.ShowETicket(FindForm(), ticket.Id);
+    }
+
+    /// <summary>Seçili biletin ödemesini ödeme penceresiyle alır.</summary>
+    private void TakePayment()
+    {
+        if (_view.GetFocusedRow() is not Ticket ticket) return;
+        if (ticket.Status != TicketStatus.Reserved)
+        {
+            Show("Sadece rezerve (ödeme bekleyen) biletlerin ödemesi alınabilir.", MessageBoxIcon.Information);
+            return;
+        }
+        int row = _view.FocusedRowHandle;
+        if (PaymentForm.ShowFor(FindForm(), ticket.Id, $"Bilet {ticket.TicketNumber}  •  {ticket.Passenger.FullName}", ticket.Price))
+        {
+            RefreshData();
+            _view.FocusedRowHandle = row;
         }
     }
 

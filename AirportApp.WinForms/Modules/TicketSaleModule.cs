@@ -7,6 +7,8 @@ using AirportApp.Entities.Rules;
 using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Controls;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Forms;
+using AirportApp.WinForms.Reports;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using DevExpress.XtraLayout;
@@ -32,7 +34,6 @@ public class TicketSaleModule : XtraUserControl
     private readonly LookUpEdit _passenger = new();
     private readonly LabelControl _seatInfo = new();
     private readonly LabelControl _price = new();
-    private readonly CheckEdit _paid = new() { Text = "Ödeme alındı", Checked = true };
     private readonly LabelControl _result = new();
     private readonly SeatMapControl _seatMap = new();
 
@@ -52,8 +53,7 @@ public class TicketSaleModule : XtraUserControl
         AddWithoutCaption(left, AppTheme.Button("+ Yeni yolcu ekle", (s, e) => AddPassenger()));
         left.Root.AddItem("3. Koltuk", _seatInfo);
         left.Root.AddItem("Fiyat", _price);
-        AddWithoutCaption(left, _paid);
-        AddWithoutCaption(left, AppTheme.AccentButton("Bileti Kes", (s, e) => Book()));
+        AddWithoutCaption(left, AppTheme.AccentButton("Bileti Kes ve Öde", (s, e) => Book()));
         AddWithoutCaption(left, _result);
 
         _seatInfo.Text = "Önce uçuş seçin";
@@ -192,9 +192,21 @@ public class TicketSaleModule : XtraUserControl
 
         try
         {
-            Ticket ticket = _booking.Book(flight.Id, passengerId, seat, payNow: _paid.Checked);
+            // 1) Bilet "Rezerve" olarak kesilir, koltuk tutulur.
+            Ticket ticket = _booking.Book(flight.Id, passengerId, seat);
             LoadSeatMap();   // koltuk artık dolu görünsün (bu metot sonuç yazısını da temizler)
-            _result.Text = $"✓ Bilet kesildi: {ticket.TicketNumber}  •  Koltuk {ticket.SeatNumber}  •  {ticket.Price:#,##0} ₺";
+
+            // 2) Ödeme penceresi. Vazgeçilirse bilet rezerve kalır, ödeme sonra Biletler ekranından alınır.
+            bool paid = PaymentForm.ShowFor(FindForm(), ticket.Id,
+                $"Bilet {ticket.TicketNumber}  •  Koltuk {ticket.SeatNumber}", ticket.Price);
+            _result.Text = paid
+                ? $"✓ Bilet kesildi ve ödendi: {ticket.TicketNumber}  •  Koltuk {ticket.SeatNumber}  •  {ticket.Price:#,##0} ₺"
+                : $"Bilet rezerve edildi (ödeme bekliyor): {ticket.TicketNumber}  •  Koltuk {ticket.SeatNumber}";
+
+            // 3) Ödendiyse e-bileti göstermeyi teklif et.
+            if (paid && XtraMessageBox.Show(FindForm(), "Ödeme alındı. E-bilet görüntülensin mi?", "Bilet Satışı",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                ReportViewer.ShowETicket(FindForm(), ticket.Id);
         }
         catch (BusinessRuleException ex)
         {
