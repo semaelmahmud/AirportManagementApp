@@ -49,6 +49,50 @@ public static class DataSeeder
         return true;
     }
 
+    /// <summary>
+    /// Örnek geri bildirimler (HAYALİ, demo amaçlı). Tablo boşsa eklenir; mevcut veritabanlarında da çalışır.
+    /// </summary>
+    public static void SeedFeedback(AirportDbContext db)
+    {
+        if (db.Feedbacks.Any() || !db.Passengers.Any()) return;
+
+        var passengerIds = db.Passengers.OrderBy(p => p.Id).Select(p => p.Id).Take(12).ToList();
+        var samples = new (FeedbackType Type, int? Rating, string Category, string Subject, string Message)[]
+        {
+            (FeedbackType.Review, 5, "Personel", "Check-in çok hızlıydı", "Check-in masasındaki personel çok ilgiliydi, işlemim 3 dakikada bitti. Teşekkürler."),
+            (FeedbackType.Review, 4, "Temizlik", "Terminal temiz ve ferah", "Bekleme salonu temizdi, oturacak yer bulmak kolaydı. Sadece şarj noktaları az."),
+            (FeedbackType.Complaint, null, "Bagaj", "Bagajım geç geldi", "İstanbul'a indikten sonra bagajım bantta 50 dakika sonra çıktı. Bilgilendirme yapılmadı."),
+            (FeedbackType.Complaint, null, "Rötar", "Rötar duyurusu yapılmadı", "Uçuşum 1 saat rötar yaptı ama kapıda hiçbir anons yapılmadı, ekranlar da güncellenmedi."),
+            (FeedbackType.Suggestion, null, "Diğer", "Daha fazla şarj istasyonu", "Kapı bölgelerine daha fazla telefon şarj istasyonu eklenirse çok iyi olur."),
+            (FeedbackType.Review, 3, "Check-in", "Kuyruk uzundu", "Sabah saatlerinde check-in kuyruğu uzundu, bir masa daha açılabilirdi."),
+            (FeedbackType.Review, 5, "Bagaj", "Kayıp bagajım bulundu", "Kayıp bildirdiğim bagajım ertesi gün adresime teslim edildi. Süreç çok iyi yönetildi."),
+            (FeedbackType.Complaint, null, "Personel", "Güvenlik noktasında kaba davranış", "Güvenlik kontrolünde görevli personel yaşlı annemle kaba bir şekilde konuştu."),
+            (FeedbackType.Suggestion, null, "Check-in", "Mobil biniş kartı", "Biniş kartının telefona gönderilmesi kağıt israfını önler, kuyrukları da kısaltır."),
+            (FeedbackType.Review, 2, "Rötar", "Bilgilendirme yetersiz", "Rötar olduğunda yeni kalkış saatini ancak görevliye sorarak öğrenebildim."),
+            (FeedbackType.Review, 4, "Personel", "Yardımsever ekip", "Tekerlekli sandalye hizmeti zamanında geldi, ekip çok yardımseverdi."),
+            (FeedbackType.Suggestion, null, "Temizlik", "Su doldurma noktaları", "Güvenlikten sonra ücretsiz su doldurma noktaları olursa plastik şişe kullanımı azalır."),
+        };
+
+        for (int i = 0; i < samples.Length; i++)
+        {
+            var s = samples[i];
+            var feedback = new Feedback
+            {
+                Type = s.Type,
+                Rating = s.Rating,
+                Category = s.Category,
+                Subject = s.Subject,
+                Message = s.Message,
+                PassengerId = passengerIds[i % passengerIds.Count],
+                CreatedAt = DateTime.Now.AddDays(-(samples.Length - i) * 2).AddHours(-i),
+            };
+            if (i % 3 == 0)
+                feedback.Respond("Geri bildiriminiz için teşekkür ederiz; ilgili birime iletildi.", "sistem", resolve: i % 2 == 0);
+            db.Feedbacks.Add(feedback);
+        }
+        db.SaveChanges();
+    }
+
     /// <summary>3 gün öncesinden 12 gün sonrasına kadar her hat için gidiş + dönüş seferi.</summary>
     private static List<Flight> CreateFlights(List<Airport> airports, List<Airline> airlines, Random random)
     {

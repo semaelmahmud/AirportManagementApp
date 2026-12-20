@@ -53,6 +53,9 @@ public static partial class L
         Add("menu.salesCharts", "Satış ve Grafikler", "Sales & Charts", "المبيعات والرسوم البيانية", "Ventas y gráficos", "Vendite e grafici", "Ventes et graphiques", "Продажи и графики", "Verkäufe & Diagramme", "Verkoop & grafieken", "판매 및 차트");
         Add("menu.people", "Kişiler", "People", "الأشخاص", "Personas", "Persone", "Personnes", "Люди", "Personen", "Personen", "인원");
         Add("menu.passengers", "Yolcular", "Passengers", "الركاب", "Pasajeros", "Passeggeri", "Passagers", "Пассажиры", "Passagiere", "Passagiers", "승객");
+        Add("menu.customer", "Müşteri İlişkileri", "Customer Care", "خدمة العملاء", "Atención al cliente", "Assistenza clienti", "Relation client", "Работа с клиентами", "Kundenservice", "Klantenservice", "고객 관리");
+        Add("menu.feedback", "Değerlendirme ve Şikayet", "Reviews & Complaints", "التقييمات والشكاوى", "Opiniones y quejas", "Recensioni e reclami", "Avis et réclamations", "Отзывы и жалобы", "Bewertungen & Beschwerden", "Beoordelingen & klachten", "리뷰 및 불만");
+        Add("menu.assistant", "Yapay Zeka Asistanı", "AI Assistant", "المساعد الذكي", "Asistente de IA", "Assistente IA", "Assistant IA", "ИИ-ассистент", "KI-Assistent", "AI-assistent", "AI 어시스턴트");
         Add("menu.employees", "Personel", "Staff", "الموظفون", "Personal", "Personale", "Personnel", "Персонал", "Personal", "Personeel", "직원");
     }
 }

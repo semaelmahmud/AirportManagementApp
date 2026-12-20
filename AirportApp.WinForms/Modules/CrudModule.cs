@@ -60,6 +60,8 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
         buttons.Controls.Add(AppTheme.Button(L.T("btn.edit"), (s, e) => EditSelected()));
         buttons.Controls.Add(AppTheme.Button(L.T("btn.delete"), (s, e) => DeleteSelected()));
         buttons.Controls.Add(AppTheme.Button(L.T("btn.refresh"), (s, e) => RefreshData()));
+        foreach (var extra in ExtraButtons())   // alt sınıfın eklediği özel düğmeler
+            buttons.Controls.Add(extra);
         header.Controls.Add(titleLabel);
         header.Controls.Add(buttons);
 
@@ -80,6 +82,15 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
     /// <summary>İsteğe bağlı: sütun genişliği, sıralama, biçim gibi ayarlar.</summary>
     protected virtual void CustomizeColumns(GridView view) { }
+
+    /// <summary>İsteğe bağlı: alt sınıfın üst çubuğa ekleyeceği ek düğmeler (örnek: "Yanıtla").</summary>
+    protected virtual IEnumerable<SimpleButton> ExtraButtons() => Enumerable.Empty<SimpleButton>();
+
+    /// <summary>Tablonun altındaki özet yazısı. Varsayılan: "17 kayıt".</summary>
+    protected virtual string SummaryText(List<T> items) => L.T("common.records", items.Count);
+
+    /// <summary>Seçili satırdaki kayıt (alt sınıflar da kullanır).</summary>
+    protected T? FocusedItem => View.GetFocusedRow() as T;
 
     /// <summary>Tablonun verisi. Varsayılan: tüm kayıtlar.</summary>
     protected virtual List<T> LoadItems() => Repository.GetAll();
@@ -104,7 +115,7 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
             var items = LoadItems();
             Grid.DataSource = items;
-            _countLabel.Text = L.T("common.records", items.Count);
+            _countLabel.Text = SummaryText(items);
         }
         catch (Exception ex)
         {

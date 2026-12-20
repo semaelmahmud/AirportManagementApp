@@ -25,6 +25,7 @@ public class AirportDbContext : DbContext
     public DbSet<Baggage> Baggages => Set<Baggage>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Feedback> Feedbacks => Set<Feedback>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

@@ -31,6 +31,12 @@ public static partial class L
         Add("enum.UserRole.Admin", "Sistem Yöneticisi", "Administrator", "مدير النظام", "Administrador", "Amministratore", "Administrateur", "Администратор", "Administrator", "Beheerder", "관리자");
         Add("enum.UserRole.Staff", "Personel", "Staff", "موظف", "Personal", "Personale", "Personnel", "Сотрудник", "Mitarbeiter", "Medewerker", "직원");
 
+        Add("enum.FeedbackType.Review", "Değerlendirme", "Review", "تقييم", "Opinión", "Recensione", "Avis", "Отзыв", "Bewertung", "Beoordeling", "리뷰");
+        Add("enum.FeedbackType.Complaint", "Şikayet", "Complaint", "شكوى", "Queja", "Reclamo", "Réclamation", "Жалоба", "Beschwerde", "Klacht", "불만");
+        Add("enum.FeedbackType.Suggestion", "Öneri", "Suggestion", "اقتراح", "Sugerencia", "Suggerimento", "Suggestion", "Предложение", "Vorschlag", "Suggestie", "제안");
+        Add("enum.FeedbackStatus.New", "Yeni", "New", "جديد", "Nuevo", "Nuovo", "Nouveau", "Новый", "Neu", "Nieuw", "신규");
+        Add("enum.FeedbackStatus.InProgress", "İnceleniyor", "In progress", "قيد المراجعة", "En curso", "In lavorazione", "En cours", "В работе", "In Bearbeitung", "In behandeling", "처리 중");
+        Add("enum.FeedbackStatus.Resolved", "Çözüldü", "Resolved", "تم الحل", "Resuelto", "Risolto", "Résolu", "Решено", "Gelöst", "Opgelost", "해결됨");
         Add("enum.PaymentMethod.Card", "Kart", "Card", "بطاقة", "Tarjeta", "Carta", "Carte", "Карта", "Karte", "Kaart", "카드");
         Add("enum.PaymentMethod.Cash", "Nakit", "Cash", "نقدًا", "Efectivo", "Contanti", "Espèces", "Наличные", "Bar", "Contant", "현금");
     }

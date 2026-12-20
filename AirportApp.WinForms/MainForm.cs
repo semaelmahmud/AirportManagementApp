@@ -49,6 +49,8 @@ public class MainForm : XtraForm
             ["reports"] = () => new ReportsModule(),
             ["passengers"] = () => new PassengersModule(),
             ["employees"] = () => new EmployeesModule(),
+            ["feedback"] = () => new FeedbackModule(),
+            ["assistant"] = () => new AssistantModule(),
         };
 
         BuildUi();
@@ -237,6 +239,10 @@ public class MainForm : XtraForm
         var people = AddGroup("menu.people");
         AddItem(people, "menu.passengers", "passengers");
         AddItem(people, "menu.employees", "employees");
+
+        var customer = AddGroup("menu.customer");
+        AddItem(customer, "menu.feedback", "feedback");
+        AddItem(customer, "menu.assistant", "assistant");
 
         var definitions = AddGroup("menu.definitions");
         AddItem(definitions, "menu.airports", "airports");

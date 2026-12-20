@@ -35,6 +35,13 @@ public static class EnumText
 
         [PaymentMethod.Card] = "Kart",
         [PaymentMethod.Cash] = "Nakit",
+
+        [FeedbackType.Review] = "Değerlendirme",
+        [FeedbackType.Complaint] = "Şikayet",
+        [FeedbackType.Suggestion] = "Öneri",
+        [FeedbackStatus.New] = "Yeni",
+        [FeedbackStatus.InProgress] = "İnceleniyor",
+        [FeedbackStatus.Resolved] = "Çözüldü",
     };
 
     /// <summary>

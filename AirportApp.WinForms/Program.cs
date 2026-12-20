@@ -78,6 +78,7 @@ namespace AirportApp.WinForms
                         using var db = new AirportDbContext();
                         db.Database.Migrate();
                         DataSeeder.Seed(db);
+                        DataSeeder.SeedFeedback(db);
                         CurrencyService.Refresh();   // TCMB kurları (internet yoksa önbellek/yaklaşık)
                     }
                     catch (Exception ex)
