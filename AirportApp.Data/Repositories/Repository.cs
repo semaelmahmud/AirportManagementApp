@@ -24,10 +24,14 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
         return Query(db).ToList();
     }
 
+    /// <summary>
+    /// Düzenleme için tek kayıt. Bilerek ilişkili tabloları YÜKLEMEZ (Query yerine düz sorgu):
+    /// böylece kaydederken EF, bağlı nesneleri (havayolu, havalimanı) yeni kayıt sanıp tekrar eklemez.
+    /// </summary>
     public T? GetById(int id)
     {
         using var db = new AirportDbContext();
-        return Query(db).FirstOrDefault(e => e.Id == id);
+        return db.Set<T>().AsNoTracking().FirstOrDefault(e => e.Id == id);
     }
 
     public void Add(T entity)

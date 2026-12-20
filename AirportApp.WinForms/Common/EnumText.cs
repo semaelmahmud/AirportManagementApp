@@ -32,4 +32,11 @@ public static class EnumText
 
     /// <summary>Türkçe karşılığı varsa onu, yoksa enum'un kendi adını döndürür.</summary>
     public static string Of(Enum value) => Texts.TryGetValue(value, out string? text) ? text : value.ToString();
+
+    /// <summary>Bir enum'un tüm değerleri, açılır listelerde kullanmak için. Örnek: Items&lt;FlightStatus&gt;().</summary>
+    public static List<EnumItem> Items<TEnum>() where TEnum : struct, Enum =>
+        Enum.GetValues<TEnum>().Select(value => new EnumItem(value, Of(value))).ToList();
 }
+
+/// <summary>Açılır listedeki bir enum seçeneği: değer + Türkçe metin.</summary>
+public record EnumItem(object Value, string Text);

@@ -73,6 +73,13 @@ public class MainForm : XtraForm
         AddItem(definitions, "Havalimanları", () => new AirportsModule());
         AddItem(definitions, "Havayolları", () => new AirlinesModule());
 
+        var operations = AddGroup("Operasyon");
+        AddItem(operations, "Uçuşlar", () => new FlightsModule());
+
+        var people = AddGroup("Kişiler");
+        AddItem(people, "Yolcular", () => new PassengersModule());
+        AddItem(people, "Personel", () => new EmployeesModule());
+
         _menu.ElementClick += (s, e) =>
         {
             if (_modules.TryGetValue(e.Element, out var create))
