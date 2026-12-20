@@ -77,6 +77,8 @@ public class MainForm : XtraForm
         AddItem(operations, "Uçuşlar", () => new FlightsModule());
         AddItem(operations, "Bilet Satışı", () => new TicketSaleModule());
         AddItem(operations, "Biletler", () => new TicketsModule());
+        AddItem(operations, "Check-in ve Bagaj", () => new CheckInModule());
+        AddItem(operations, "Bagaj Takip", () => new BaggageModule());
 
         var people = AddGroup("Kişiler");
         AddItem(people, "Yolcular", () => new PassengersModule());
