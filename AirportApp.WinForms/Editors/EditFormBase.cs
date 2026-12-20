@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using AirportApp.Data;
 using AirportApp.Entities.Common;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using DevExpress.XtraLayout;
@@ -59,8 +60,8 @@ public abstract class EditFormBase<T> : XtraForm where T : BaseEntity
             FlowDirection = FlowDirection.RightToLeft,
             Padding = AppTheme.P(10, 12, 10, 10),
         };
-        var save = AppTheme.AccentButton("Kaydet", (s, e) => Save());
-        var cancel = AppTheme.Button("Vazgeç", (s, e) => DialogResult = DialogResult.Cancel);
+        var save = AppTheme.AccentButton(L.T("btn.save"), (s, e) => Save());
+        var cancel = AppTheme.Button(L.T("btn.cancel"), (s, e) => DialogResult = DialogResult.Cancel);
         buttons.Controls.Add(save);
         buttons.Controls.Add(cancel);
         AcceptButton = save;     // Enter = Kaydet

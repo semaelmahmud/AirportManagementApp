@@ -1,6 +1,7 @@
 ﻿using AirportApp.Data.Repositories;
 using AirportApp.Entities;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Localization;
 using DevExpress.Data;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -9,17 +10,17 @@ namespace AirportApp.WinForms.Modules;
 /// <summary>Personel ekranı. Kayıtlar birime göre gruplanmış gelir.</summary>
 public class EmployeesModule : CrudModule<Employee>
 {
-    public EmployeesModule() : base("Personel", new Repository<Employee>()) { }
+    public EmployeesModule() : base(L.T("menu.employees"), new Repository<Employee>()) { }
 
     protected override IEnumerable<(string Field, string Caption)> Columns => new[]
     {
-        (nameof(Employee.EmployeeNumber), "Sicil No"),
-        (nameof(Employee.FirstName), "Ad"),
-        (nameof(Employee.LastName), "Soyad"),
-        (nameof(Employee.Department), "Birim"),
-        (nameof(Employee.HireDate), "İşe Giriş"),
-        (nameof(Employee.Email), "E-posta"),
-        (nameof(Employee.Phone), "Telefon"),
+        (nameof(Employee.EmployeeNumber), L.T("col.employeeNo")),
+        (nameof(Employee.FirstName), L.T("col.firstName")),
+        (nameof(Employee.LastName), L.T("col.lastName")),
+        (nameof(Employee.Department), L.T("col.department")),
+        (nameof(Employee.HireDate), L.T("col.hireDate")),
+        (nameof(Employee.Email), L.T("col.email")),
+        (nameof(Employee.Phone), L.T("col.phone")),
     };
 
     protected override void CustomizeColumns(GridView view)

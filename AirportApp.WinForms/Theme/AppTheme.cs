@@ -4,18 +4,36 @@ using DevExpress.XtraEditors;
 namespace AirportApp.WinForms.Theme;
 
 /// <summary>
-/// Uygulamanın renkleri ve görünüm ayarları tek yerde: koyu lacivert + mor.
-/// Bir rengi değiştirmek için sadece bu dosyayı düzenlemek yeterli.
+/// Uygulamanın renkleri ve görünüm ayarları tek yerde: lacivert + mor + altın + beyaz.
+/// İki tema var: koyu ve açık. Zemine bağlı renkler (TextPrimary, Surface...) seçili temaya göre değişir.
 /// </summary>
 public static class AppTheme
 {
-    public static readonly Color Navy = Color.FromArgb(11, 31, 58);          // ana lacivert
-    public static readonly Color NavyLight = Color.FromArgb(24, 50, 86);     // kutucuk arka planı
-    public static readonly Color Accent = Color.FromArgb(124, 58, 237);      // vurgu rengi: mor (düğmeler, çizgi)
-    public static readonly Color AccentLight = Color.FromArgb(167, 139, 250); // açık mor (lacivert üstünde sayılar)
-    public static readonly Color TextLight = Color.White;
-    public static readonly Color TextMuted = Color.FromArgb(165, 182, 204);  // ikincil yazı
+    // --- Marka renkleri: iki temada da aynı ---
+    public static readonly Color Navy = Color.FromArgb(11, 31, 58);          // ana lacivert (başlık şeridi)
+    public static readonly Color NavyLight = Color.FromArgb(24, 50, 86);     // lacivert zemin üstü kutular
+    public static readonly Color Accent = Color.FromArgb(124, 58, 237);      // mor (düğmeler)
+    public static readonly Color AccentLight = Color.FromArgb(167, 139, 250); // açık mor
+    public static readonly Color Gold = Color.FromArgb(212, 175, 55);        // altın (vurgu, sayılar)
+    public static readonly Color GoldLight = Color.FromArgb(245, 208, 97);   // parlak altın
+    public static readonly Color TextLight = Color.White;                    // lacivert zemin üstü yazı
     public static readonly Color Danger = Color.FromArgb(235, 87, 87);       // hata mesajları
+
+    /// <summary>Koyu tema mı?</summary>
+    public static bool IsDark { get; private set; } = true;
+
+    // --- Temaya göre değişen renkler ---
+    /// <summary>Ana yazı rengi (ekran zemininin üstünde).</summary>
+    public static Color TextPrimary => IsDark ? Color.White : Color.FromArgb(20, 28, 48);
+
+    /// <summary>İkincil, soluk yazı rengi.</summary>
+    public static Color TextMuted => IsDark ? Color.FromArgb(165, 182, 204) : Color.FromArgb(96, 106, 128);
+
+    /// <summary>Kutucuk/kart zemini.</summary>
+    public static Color Surface => IsDark ? NavyLight : Color.White;
+
+    /// <summary>Altın vurgu: açık temada okunurluk için biraz koyulaştırılır.</summary>
+    public static Color GoldText => IsDark ? GoldLight : Color.FromArgb(166, 124, 0);
 
     /// <summary>
     /// Ekran ölçek oranı. Windows'ta ölçek %100 ise 1, %250 ise 2,5 olur.
@@ -33,15 +51,22 @@ public static class AppTheme
     public static Padding P(int left, int top, int right, int bottom) =>
         new(S(left), S(top), S(right), S(bottom));
 
+    /// <summary>Temayı değiştirir: DevExpress'in WXI teması koyu ("Darkness") veya açık paletle.</summary>
+    public static void SetTheme(bool dark)
+    {
+        IsDark = dark;
+        if (dark) UserLookAndFeel.Default.SetSkinStyle("WXI", "Darkness");
+        else UserLookAndFeel.Default.SetSkinStyle("WXI");   // WXI'nin varsayılan paleti açıktır
+    }
+
     /// <summary>Uygulama açılırken bir kez çağrılır: ekran ölçeği, yazı tipi ve DevExpress teması.</summary>
-    public static void Apply()
+    public static void Apply(bool dark = true)
     {
         using (var graphics = Graphics.FromHwnd(IntPtr.Zero))
             DpiFactor = graphics.DpiX / 96f;   // 96 DPI = %100 ölçek
 
         WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 10f);
-        // DevExpress'in "WXI" teması, koyu ("Darkness") renk paletiyle.
-        UserLookAndFeel.Default.SetSkinStyle("WXI", "Darkness");
+        SetTheme(dark);
     }
 
     /// <summary>Standart düğme.</summary>

@@ -114,7 +114,7 @@ public class AnimatedBanner : Control
     }
 
     /// <summary>Burnu sağa bakan basit uçak silueti çizer (gövde, kanatlar, kuyruk).</summary>
-    public static void DrawPlane(Graphics g, PointF center, float angle, float size)
+    public static void DrawPlane(Graphics g, PointF center, float angle, float size, Brush? brush = null)
     {
         PointF[] Scale(params (float X, float Y)[] points) =>
             points.Select(p => new PointF(p.X * size, p.Y * size)).ToArray();
@@ -131,6 +131,11 @@ public class AnimatedBanner : Control
         matrix.Rotate(angle);
         plane.Transform(matrix);
 
+        if (brush is not null)
+        {
+            g.FillPath(brush, plane);   // dışarıdan verilen fırça (örnek: geçişli renk)
+            return;
+        }
         using var fill = new SolidBrush(Color.White);
         g.FillPath(fill, plane);
     }

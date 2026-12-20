@@ -1,26 +1,30 @@
-﻿using AirportApp.WinForms.Common;
+﻿using System.Drawing.Drawing2D;
+using AirportApp.Data.Services;
+using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Controls;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Modules;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils.Animation;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 
 namespace AirportApp.WinForms;
 
 /// <summary>
-/// Ana pencere: üstte lacivert başlık, solda DevExpress AccordionControl menüsü,
-/// ortada seçilen ekran (modül).
+/// Ana pencere: üstte lacivert başlık (logo, dil, para birimi, tema, kullanıcı, çıkış),
+/// solda DevExpress AccordionControl menüsü, ortada seçilen ekran (modül).
+/// Dil veya tema değişince arayüz baştan kurulur (BuildUi), açık ekran korunur.
 /// </summary>
 public class MainForm : XtraForm
 {
-    private readonly Panel _content = new() { Dock = DockStyle.Fill };
-    private readonly AccordionControl _menu = new() { Dock = DockStyle.Left, Width = AppTheme.S(250) };
-
-    // Ekran değişirken solarak geçiş (DevExpress TransitionManager).
-    private readonly TransitionManager _transitions = new();
-
-    // Menü öğesi → o öğeye tıklanınca açılacak ekranı oluşturan fonksiyon.
-    private readonly Dictionary<AccordionControlElement, Func<Control>> _modules = new();
+    private readonly TransitionManager _transitions = new();   // ekranlar arası solma efekti
+    private readonly Dictionary<string, Func<Control>> _factories;
+    private readonly Dictionary<string, AccordionControlElement> _menuItems = new();
+    private Panel _content = new();
+    private AccordionControl _menu = new();
+    private string _currentKey = "home";
 
     /// <summary>Kullanıcı "Çıkış Yap"a bastıysa true: giriş ekranına dönülür.</summary>
     public bool LogoutRequested { get; private set; }
@@ -31,104 +35,249 @@ public class MainForm : XtraForm
         WindowState = FormWindowState.Maximized;
         MinimumSize = AppTheme.S(1100, 700);
 
+        // Ekran anahtarı → o ekranı oluşturan fonksiyon (Func). Menü ve ana sayfa düğmeleri bunu kullanır.
+        _factories = new()
+        {
+            ["home"] = () => new HomeModule(Navigate),
+            ["airports"] = () => new AirportsModule(),
+            ["airlines"] = () => new AirlinesModule(),
+            ["flights"] = () => new FlightsModule(),
+            ["ticketSale"] = () => new TicketSaleModule(),
+            ["tickets"] = () => new TicketsModule(),
+            ["checkin"] = () => new CheckInModule(),
+            ["baggage"] = () => new BaggageModule(),
+            ["reports"] = () => new ReportsModule(),
+            ["passengers"] = () => new PassengersModule(),
+            ["employees"] = () => new EmployeesModule(),
+        };
+
+        BuildUi();
+        Navigate("home");
+    }
+
+    /// <summary>Tüm arayüzü (başlık, menü, içerik alanı) seçili dil ve temayla kurar.</summary>
+    private void BuildUi()
+    {
+        SuspendLayout();
+        foreach (var control in Controls.Cast<Control>().ToList())
+        {
+            Controls.Remove(control);
+            control.Dispose();
+        }
+        _transitions.Transitions.Clear();
+        _menuItems.Clear();
+
+        // Arapça seçiliyse pencere sağdan sola düzenlenir.
+        RightToLeft = L.Current.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
+        RightToLeftLayout = L.Current.IsRightToLeft;
+
+        _content = new Panel { Dock = DockStyle.Fill };
+        _menu = new AccordionControl { Dock = DockStyle.Left, Width = AppTheme.S(270) };
         BuildMenu();
         _transitions.Transitions.Add(new Transition { Control = _content, TransitionType = new FadeTransition() });
 
         Controls.Add(_content);
         Controls.Add(_menu);
-        Controls.Add(new Panel { Dock = DockStyle.Top, Height = AppTheme.S(3), BackColor = AppTheme.Accent });  // mor çizgi
-        Controls.Add(BuildHeader(Logout));
-
-        ShowModule(new HomeModule());
+        Controls.Add(GradientLine());
+        Controls.Add(BuildHeader());
+        ResumeLayout();
     }
 
-    /// <summary>Lacivert başlık şeridi.</summary>
-    private static Control BuildHeader(Action logout)
+    /// <summary>Başlığın altında mordan altına geçen ince çizgi.</summary>
+    private static Control GradientLine()
     {
-        var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(64), BackColor = AppTheme.Navy, Padding = AppTheme.P(20, 0, 20, 0) };
-
-        var title = new Label
+        var line = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(3) };
+        line.Paint += (s, e) =>
         {
-            Text = "✈  AIRPORT MANAGEMENT",
-            Dock = DockStyle.Left,
-            AutoSize = false,
-            Width = AppTheme.S(560),
-            TextAlign = ContentAlignment.MiddleLeft,
-            ForeColor = AppTheme.TextLight,
-            Font = new Font("Segoe UI Semibold", 16f),
+            if (line.Width < 2) return;
+            using var brush = new LinearGradientBrush(line.ClientRectangle, AppTheme.Accent, AppTheme.Gold, 0f);
+            e.Graphics.FillRectangle(brush, line.ClientRectangle);
         };
-        var user = Session.CurrentUser;
-        var info = new Label
+        return line;
+    }
+
+    /// <summary>Lacivert başlık: solda logo ve ad, sağda seçiciler, kullanıcı rozeti ve çıkış.</summary>
+    private Control BuildHeader()
+    {
+        var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(80), BackColor = AppTheme.Navy };
+        header.Paint += (s, e) => PaintLogo(e.Graphics, header);
+
+        var right = new FlowLayoutPanel
         {
-            Text = user is null
-                ? DateTime.Today.ToString("dd MMMM yyyy, dddd")
-                : $"{user.FullName}  •  {EnumText.Of(user.Role)}\n{DateTime.Today:dd MMMM yyyy, dddd}",
             Dock = DockStyle.Right,
-            AutoSize = false,
-            Width = AppTheme.S(360),
-            TextAlign = ContentAlignment.MiddleRight,
-            ForeColor = AppTheme.TextMuted,
-            Font = new Font("Segoe UI", 10f),
+            AutoSize = true,
+            WrapContents = false,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = AppTheme.P(0, 14, 20, 0),
+            BackColor = AppTheme.Navy,
         };
-        var logoutPanel = new Panel { Dock = DockStyle.Right, Width = AppTheme.S(150), Padding = AppTheme.P(16, 14, 0, 14) };
-        var logoutButton = AppTheme.Button("Çıkış Yap", (s, e) => logout());
-        logoutButton.Dock = DockStyle.Fill;
-        logoutPanel.Controls.Add(logoutButton);
 
-        header.Controls.Add(title);
-        header.Controls.Add(info);
-        header.Controls.Add(logoutPanel);
+        var logout = AppTheme.Button(L.T("header.logout"), (s, e) => Logout());
+        logout.Size = AppTheme.S(120, 52);
+        right.Controls.Add(logout);
+        if (Session.CurrentUser is { } user) right.Controls.Add(new UserChip(user) { Margin = AppTheme.P(8, 0, 0, 0) });
+        right.Controls.Add(ThemeToggle());
+        right.Controls.Add(CurrencySelector());
+        right.Controls.Add(LanguageSelector());
+
+        header.Controls.Add(right);
         return header;
     }
 
-    /// <summary>Sol menü: gruplar ve öğeler.</summary>
+    /// <summary>Logo: mordan altına geçen yuvarlatılmış kare içinde uçak + serif uygulama adı.</summary>
+    private static void PaintLogo(Graphics g, Control header)
+    {
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        bool rtl = L.Current.IsRightToLeft;
+        float box = AppTheme.S(52);
+        float x = rtl ? header.Width - AppTheme.S(24) - box : AppTheme.S(24);
+        float y = (header.Height - box) / 2;
+        var rect = new RectangleF(x, y, box, box);
+
+        using (var path = new GraphicsPath())
+        {
+            float d = AppTheme.S(14);
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            using var brush = new LinearGradientBrush(rect, AppTheme.Accent, Color.FromArgb(190, 70, 220), 45f);
+            g.FillPath(brush, path);
+        }
+        AnimatedBanner.DrawPlane(g, new PointF(rect.X + box / 2, rect.Y + box / 2), -45f, box * 0.32f);
+
+        using var titleFont = new Font("Georgia", 16f, FontStyle.Bold);
+        using var tagFont = new Font("Segoe UI", 8f, FontStyle.Bold);
+        using var titleBrush = new SolidBrush(Color.White);
+        using var goldBrush = new SolidBrush(AppTheme.GoldLight);
+        float textX = rtl ? x - AppTheme.S(300) : rect.Right + AppTheme.S(14);
+        g.DrawString("Airport Management", titleFont, titleBrush, textX, y - AppTheme.S(2));
+        g.DrawString("L U X U R Y   A I R   H U B", tagFont, goldBrush, textX + AppTheme.S(2), y + AppTheme.S(32));
+    }
+
+    /// <summary>Dil seçici: 10 dil, her biri kendi dilindeki adıyla.</summary>
+    private Control LanguageSelector()
+    {
+        var combo = HeaderCombo(AppTheme.S(150));
+        combo.Properties.Items.AddRange(L.Languages);
+        combo.SelectedItem = L.Current;
+        combo.ToolTip = L.T("header.language");
+        combo.SelectedIndexChanged += (s, e) =>
+        {
+            if (combo.SelectedItem is not Language language || language == L.Current) return;
+            L.SetLanguage(language.Code);
+            UserPreferences.Current.Language = language.Code;
+            UserPreferences.Save();
+            // Olayın içindeyken kontrolü silmemek için yeniden kurulumu biraz sonraya bırak.
+            BeginInvoke(() => { BuildUi(); Navigate(_currentKey); });
+        };
+        return combo;
+    }
+
+    /// <summary>Para birimi seçici. Fiyatlar seçilen birimde gösterilir (kaynak: TCMB).</summary>
+    private Control CurrencySelector()
+    {
+        var combo = HeaderCombo(AppTheme.S(120));
+        foreach (string code in CurrencyService.Codes)
+            combo.Properties.Items.Add(new ComboBoxItem(Money.Label(code)) { });
+        combo.SelectedIndex = Array.IndexOf(CurrencyService.Codes, Money.Currency);
+        combo.ToolTip = CurrencyService.IsLive && CurrencyService.RatesDate is DateTime date
+            ? L.T("header.ratesLive", date)
+            : L.T("header.ratesApprox");
+        combo.SelectedIndexChanged += (s, e) =>
+        {
+            string code = CurrencyService.Codes[Math.Max(0, combo.SelectedIndex)];
+            if (code == Money.Currency) return;
+            Money.SetCurrency(code);
+            UserPreferences.Current.Currency = code;
+            UserPreferences.Save();
+            BeginInvoke(() => Navigate(_currentKey));   // açık ekranı yeni para birimiyle yeniden çiz
+        };
+        return combo;
+    }
+
+    /// <summary>Açık / koyu tema düğmesi.</summary>
+    private Control ThemeToggle()
+    {
+        var button = AppTheme.Button(AppTheme.IsDark ? "☀" : "☾", (s, e) =>
+        {
+            bool dark = !AppTheme.IsDark;
+            AppTheme.SetTheme(dark);
+            UserPreferences.Current.DarkTheme = dark;
+            UserPreferences.Save();
+            BeginInvoke(() => { BuildUi(); Navigate(_currentKey); });
+        });
+        button.Size = AppTheme.S(52, 52);
+        button.ToolTip = L.T(AppTheme.IsDark ? "header.toLight" : "header.toDark");
+        button.Margin = AppTheme.P(8, 0, 0, 0);
+        return button;
+    }
+
+    private static ComboBoxEdit HeaderCombo(int width)
+    {
+        var combo = new ComboBoxEdit { Width = width, Margin = AppTheme.P(8, 12, 0, 0) };
+        combo.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;   // sadece listeden seçilir
+        return combo;
+    }
+
+    /// <summary>Sol menü: gruplar ve öğeler (seçili dilde).</summary>
     private void BuildMenu()
     {
-        var general = AddGroup("Genel");
-        AddItem(general, "Ana Sayfa", () => new HomeModule());
+        var general = AddGroup("menu.general");
+        AddItem(general, "menu.home", "home");
 
-        var definitions = AddGroup("Tanımlar");
-        AddItem(definitions, "Havalimanları", () => new AirportsModule());
-        AddItem(definitions, "Havayolları", () => new AirlinesModule());
+        var operations = AddGroup("menu.operations");
+        AddItem(operations, "menu.flights", "flights");
+        AddItem(operations, "menu.ticketSale", "ticketSale");
+        AddItem(operations, "menu.tickets", "tickets");
+        AddItem(operations, "menu.checkin", "checkin");
+        AddItem(operations, "menu.baggage", "baggage");
 
-        var operations = AddGroup("Operasyon");
-        AddItem(operations, "Uçuşlar", () => new FlightsModule());
-        AddItem(operations, "Bilet Satışı", () => new TicketSaleModule());
-        AddItem(operations, "Biletler", () => new TicketsModule());
-        AddItem(operations, "Check-in ve Bagaj", () => new CheckInModule());
-        AddItem(operations, "Bagaj Takip", () => new BaggageModule());
+        var people = AddGroup("menu.people");
+        AddItem(people, "menu.passengers", "passengers");
+        AddItem(people, "menu.employees", "employees");
 
-        var reports = AddGroup("Raporlar");
-        AddItem(reports, "Satış ve Grafikler", () => new ReportsModule());
+        var definitions = AddGroup("menu.definitions");
+        AddItem(definitions, "menu.airports", "airports");
+        AddItem(definitions, "menu.airlines", "airlines");
 
-        var people = AddGroup("Kişiler");
-        AddItem(people, "Yolcular", () => new PassengersModule());
-        AddItem(people, "Personel", () => new EmployeesModule());
+        var reports = AddGroup("menu.reports");
+        AddItem(reports, "menu.salesCharts", "reports");
 
         _menu.ElementClick += (s, e) =>
         {
-            if (_modules.TryGetValue(e.Element, out var create))
-                ShowModule(create());
+            var entry = _menuItems.FirstOrDefault(pair => pair.Value == e.Element);
+            if (entry.Key is not null) Navigate(entry.Key);
         };
     }
 
-    private AccordionControlElement AddGroup(string text)
+    private AccordionControlElement AddGroup(string textKey)
     {
-        var group = new AccordionControlElement { Text = text, Style = ElementStyle.Group, Expanded = true };
+        var group = new AccordionControlElement { Text = L.T(textKey), Style = ElementStyle.Group, Expanded = true };
         _menu.Elements.Add(group);
         return group;
     }
 
-    private void AddItem(AccordionControlElement group, string text, Func<Control> create)
+    private void AddItem(AccordionControlElement group, string textKey, string moduleKey)
     {
-        var item = new AccordionControlElement { Text = text, Style = ElementStyle.Item };
+        var item = new AccordionControlElement { Text = L.T(textKey), Style = ElementStyle.Item };
         group.Elements.Add(item);
-        _modules[item] = create;
+        _menuItems[moduleKey] = item;
+    }
+
+    /// <summary>Anahtarı verilen ekranı açar ve menüde seçili gösterir.</summary>
+    public void Navigate(string key)
+    {
+        if (!_factories.TryGetValue(key, out var create)) return;
+        _currentKey = key;
+        ShowModule(create());
+        if (_menuItems.TryGetValue(key, out var item)) _menu.SelectedElement = item;
     }
 
     private void Logout()
     {
-        var answer = XtraMessageBox.Show(this, "Oturum kapatılsın mı?", "Çıkış",
+        var answer = XtraMessageBox.Show(this, L.T("header.logoutConfirm"), L.T("header.logout"),
             MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer != DialogResult.Yes) return;
         LogoutRequested = true;
@@ -143,21 +292,16 @@ public class MainForm : XtraForm
         if (animate) _transitions.StartTransition(_content);
         try
         {
-            ReplaceModule(module);
+            var old = _content.Controls.Cast<Control>().ToList();
+            _content.Controls.Clear();
+            foreach (var control in old) control.Dispose();   // bellek sızıntısını önle
+
+            module.Dock = DockStyle.Fill;
+            _content.Controls.Add(module);
         }
         finally
         {
             if (animate) _transitions.EndTransition();
         }
-    }
-
-    private void ReplaceModule(Control module)
-    {
-        var old = _content.Controls.Cast<Control>().ToList();
-        _content.Controls.Clear();
-        foreach (var control in old) control.Dispose();   // bellek sızıntısını önle
-
-        module.Dock = DockStyle.Fill;
-        _content.Controls.Add(module);
     }
 }

@@ -1,7 +1,9 @@
 ﻿using AirportApp.Data.Repositories;
-using AirportApp.Entities;
 using AirportApp.Entities.Enums;
+using AirportApp.Entities;
+using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.Data;
 using DevExpress.Utils;
@@ -12,29 +14,27 @@ namespace AirportApp.WinForms.Modules;
 /// <summary>Uçuşlar ekranı. FlightRepository havayolu ve havalimanı bilgilerini de getirir.</summary>
 public class FlightsModule : CrudModule<Flight>
 {
-    public FlightsModule() : base("Uçuşlar", new FlightRepository()) { }
+    public FlightsModule() : base(L.T("menu.flights"), new FlightRepository()) { }
 
     protected override IEnumerable<(string Field, string Caption)> Columns => new[]
     {
-        (nameof(Flight.FlightNumber), "Uçuş"),
-        ("Airline.Name", "Havayolu"),
-        ("DepartureAirport.IataCode", "Nereden"),
-        ("ArrivalAirport.IataCode", "Nereye"),
-        (nameof(Flight.DepartureTime), "Kalkış"),
-        (nameof(Flight.ArrivalTime), "Varış"),
-        (nameof(Flight.Gate), "Kapı"),
-        (nameof(Flight.Capacity), "Kapasite"),
-        (nameof(Flight.BasePrice), "Fiyat"),
-        (nameof(Flight.Status), "Durum"),
+        (nameof(Flight.FlightNumber), L.T("col.flight")),
+        ("Airline.Name", L.T("col.airline")),
+        ("DepartureAirport.IataCode", L.T("col.from")),
+        ("ArrivalAirport.IataCode", L.T("col.to")),
+        (nameof(Flight.DepartureTime), L.T("col.departure")),
+        (nameof(Flight.ArrivalTime), L.T("col.arrival")),
+        (nameof(Flight.Gate), L.T("col.gate")),
+        (nameof(Flight.Capacity), L.T("col.capacity")),
+        (nameof(Flight.BasePrice), L.T("col.price")),
+        (nameof(Flight.Status), L.T("col.status")),
     };
 
     protected override void CustomizeColumns(GridView view)
     {
         view.Columns[nameof(Flight.DepartureTime)].SortOrder = ColumnSortOrder.Ascending;
 
-        var price = view.Columns[nameof(Flight.BasePrice)];
-        price.DisplayFormat.FormatType = FormatType.Numeric;
-        price.DisplayFormat.FormatString = "#,##0 ₺";
+        GridHelper.MarkAsMoney(view.Columns[nameof(Flight.BasePrice)]);   // seçili para biriminde göster
 
         // Varsayılan filtre: bugün ve sonrası. Tablonun altındaki filtre çubuğundan kaldırılabilir.
         view.ActiveFilterString = "[DepartureTime] >= LocalDateTimeToday()";

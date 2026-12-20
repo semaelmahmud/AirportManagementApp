@@ -1,4 +1,5 @@
 ﻿using AirportApp.Entities.Enums;
+using AirportApp.WinForms.Localization;
 
 namespace AirportApp.WinForms.Common;
 
@@ -36,8 +37,16 @@ public static class EnumText
         [PaymentMethod.Cash] = "Nakit",
     };
 
-    /// <summary>Türkçe karşılığı varsa onu, yoksa enum'un kendi adını döndürür.</summary>
-    public static string Of(Enum value) => Texts.TryGetValue(value, out string? text) ? text : value.ToString();
+    /// <summary>
+    /// Enum değerinin seçili dildeki karşılığı (anahtar: enum.TürAdı.DeğerAdı).
+    /// Çeviri yoksa Türkçesi, o da yoksa enum'un kendi adı döner.
+    /// </summary>
+    public static string Of(Enum value)
+    {
+        string key = $"enum.{value.GetType().Name}.{value}";
+        if (L.Has(key)) return L.T(key);
+        return Texts.TryGetValue(value, out string? text) ? text : value.ToString();
+    }
 
     /// <summary>Bir enum'un tüm değerleri, açılır listelerde kullanmak için. Örnek: Items&lt;FlightStatus&gt;().</summary>
     public static List<EnumItem> Items<TEnum>() where TEnum : struct, Enum =>

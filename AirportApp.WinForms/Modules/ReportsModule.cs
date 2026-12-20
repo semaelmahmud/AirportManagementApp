@@ -29,7 +29,7 @@ public class ReportsModule : XtraUserControl
 
         var title = new LabelControl { Text = "Raporlar", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = AppTheme.S(52) };
         title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        title.Appearance.ForeColor = AppTheme.TextLight;
+        title.Appearance.ForeColor = AppTheme.TextPrimary;
 
         EditorHelper.SetupDate(_from, withTime: false);
         EditorHelper.SetupDate(_to, withTime: false);

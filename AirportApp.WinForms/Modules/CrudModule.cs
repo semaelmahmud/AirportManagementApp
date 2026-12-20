@@ -1,12 +1,13 @@
-﻿using AirportApp.Data;
-using AirportApp.Data.Repositories;
+﻿using AirportApp.Data.Repositories;
+using AirportApp.Data;
 using AirportApp.Entities.Common;
 using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
-using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid;
 
 namespace AirportApp.WinForms.Modules;
 
@@ -45,7 +46,7 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
         var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(64) };
         var titleLabel = new LabelControl { Text = title, Dock = DockStyle.Left, AutoSizeMode = LabelAutoSizeMode.Horizontal };
         titleLabel.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        titleLabel.Appearance.ForeColor = AppTheme.TextLight;
+        titleLabel.Appearance.ForeColor = AppTheme.TextPrimary;
 
         var buttons = new FlowLayoutPanel
         {
@@ -55,10 +56,10 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
             FlowDirection = FlowDirection.RightToLeft,   // ilk eklenen en sağda
             Padding = AppTheme.P(0, 12, 0, 0),
         };
-        buttons.Controls.Add(AppTheme.AccentButton("+ Yeni", (s, e) => AddNew()));
-        buttons.Controls.Add(AppTheme.Button("Düzenle", (s, e) => EditSelected()));
-        buttons.Controls.Add(AppTheme.Button("Sil", (s, e) => DeleteSelected()));
-        buttons.Controls.Add(AppTheme.Button("Yenile", (s, e) => RefreshData()));
+        buttons.Controls.Add(AppTheme.AccentButton(L.T("btn.new"), (s, e) => AddNew()));
+        buttons.Controls.Add(AppTheme.Button(L.T("btn.edit"), (s, e) => EditSelected()));
+        buttons.Controls.Add(AppTheme.Button(L.T("btn.delete"), (s, e) => DeleteSelected()));
+        buttons.Controls.Add(AppTheme.Button(L.T("btn.refresh"), (s, e) => RefreshData()));
         header.Controls.Add(titleLabel);
         header.Controls.Add(buttons);
 
@@ -103,7 +104,7 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
             var items = LoadItems();
             Grid.DataSource = items;
-            _countLabel.Text = $"{items.Count} kayıt";
+            _countLabel.Text = L.T("common.records", items.Count);
         }
         catch (Exception ex)
         {
@@ -150,8 +151,8 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
         if (SelectedItem is not T selected) return;
 
         var answer = XtraMessageBox.Show(FindForm(),
-            $"\"{selected.DisplayName}\" kaydı silinsin mi?",
-            "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            L.T("common.deleteConfirm", selected.DisplayName),
+            L.T("common.deleteTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer != DialogResult.Yes) return;
 
         try
@@ -172,8 +173,8 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
         {
             EntityValidationException v => string.Join(Environment.NewLine, v.Errors),
             DataOperationException d => d.Message,
-            _ => "Beklenmeyen bir hata oluştu:" + Environment.NewLine + ex.Message
+            _ => L.T("common.unexpected") + Environment.NewLine + ex.Message
         };
-        XtraMessageBox.Show(FindForm(), message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        XtraMessageBox.Show(FindForm(), message, L.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }

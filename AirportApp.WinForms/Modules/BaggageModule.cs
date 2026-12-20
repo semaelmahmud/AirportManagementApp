@@ -1,14 +1,15 @@
-﻿using AirportApp.Data;
-using AirportApp.Data.Repositories;
+﻿using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
-using AirportApp.Entities;
+using AirportApp.Data;
 using AirportApp.Entities.Enums;
+using AirportApp.Entities;
 using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
-using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid;
 
 namespace AirportApp.WinForms.Modules;
 
@@ -30,16 +31,16 @@ public class BaggageModule : XtraUserControl
         _grid.MainView = _view;
         GridHelper.Configure(_view);
         _view.OptionsFind.FindNullPrompt = "Etiket no, yolcu veya uçuş ara...";
-        _view.Columns.AddVisible(nameof(Baggage.TagNumber), "Etiket No");
-        _view.Columns.AddVisible("Ticket.Passenger.FullName", "Yolcu");
-        _view.Columns.AddVisible("Ticket.Flight.FlightNumber", "Uçuş");
-        _view.Columns.AddVisible("Ticket.Flight.DepartureAirport.IataCode", "Nereden");
-        _view.Columns.AddVisible("Ticket.Flight.ArrivalAirport.IataCode", "Nereye");
-        _view.Columns.AddVisible("Ticket.Flight.DepartureTime", "Kalkış");
-        var weight = _view.Columns.AddVisible(nameof(Baggage.WeightKg), "Ağırlık");
+        _view.Columns.AddVisible(nameof(Baggage.TagNumber), L.T("col.tag"));
+        _view.Columns.AddVisible("Ticket.Passenger.FullName", L.T("col.passenger"));
+        _view.Columns.AddVisible("Ticket.Flight.FlightNumber", L.T("col.flight"));
+        _view.Columns.AddVisible("Ticket.Flight.DepartureAirport.IataCode", L.T("col.from"));
+        _view.Columns.AddVisible("Ticket.Flight.ArrivalAirport.IataCode", L.T("col.to"));
+        _view.Columns.AddVisible("Ticket.Flight.DepartureTime", L.T("col.departure"));
+        var weight = _view.Columns.AddVisible(nameof(Baggage.WeightKg), L.T("col.weight"));
         weight.DisplayFormat.FormatType = FormatType.Numeric;
         weight.DisplayFormat.FormatString = "0.0 kg";
-        _view.Columns.AddVisible(nameof(Baggage.Status), "Durum");
+        _view.Columns.AddVisible(nameof(Baggage.Status), L.T("col.status"));
         _view.RowCellStyle += (s, e) =>
         {
             if (e.Column.FieldName == nameof(Baggage.Status) && e.CellValue is BaggageStatus.Lost)
@@ -49,7 +50,7 @@ public class BaggageModule : XtraUserControl
         var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(64) };
         var title = new LabelControl { Text = "Bagaj Takip", Dock = DockStyle.Left, AutoSizeMode = LabelAutoSizeMode.Horizontal };
         title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        title.Appearance.ForeColor = AppTheme.TextLight;
+        title.Appearance.ForeColor = AppTheme.TextPrimary;
         var buttons = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,

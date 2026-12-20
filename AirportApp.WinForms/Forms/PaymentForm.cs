@@ -48,12 +48,13 @@ public class PaymentForm : XtraForm
         var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(110), BackColor = AppTheme.Navy, Padding = AppTheme.P(24, 14, 24, 10) };
         var amountLabel = new Label
         {
-            Text = $"{amount:#,##0.00} ₺", Dock = DockStyle.Top, Height = AppTheme.S(50),
+            Text = $"{amount:#,##0.00} ₺", Dock = DockStyle.Top, Height = AppTheme.S(50),   // ödeme her zaman TL
             ForeColor = AppTheme.AccentLight, Font = new Font("Segoe UI Semibold", 22f),
         };
         var descriptionLabel = new Label
         {
-            Text = description, Dock = DockStyle.Top, Height = AppTheme.S(30),
+            Text = Money.Currency == "TRY" ? description : $"{description}   •   ≈ {Money.Format(amount)}",
+            Dock = DockStyle.Top, Height = AppTheme.S(30),
             ForeColor = AppTheme.TextMuted, Font = new Font("Segoe UI", 10f),
         };
         header.Controls.Add(descriptionLabel);

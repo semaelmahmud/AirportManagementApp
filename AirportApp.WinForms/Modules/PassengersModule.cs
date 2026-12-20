@@ -1,6 +1,7 @@
 ﻿using AirportApp.Data.Repositories;
 using AirportApp.Entities;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Localization;
 using DevExpress.Data;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -9,18 +10,18 @@ namespace AirportApp.WinForms.Modules;
 /// <summary>Yolcular ekranı.</summary>
 public class PassengersModule : CrudModule<Passenger>
 {
-    public PassengersModule() : base("Yolcular", new Repository<Passenger>()) { }
+    public PassengersModule() : base(L.T("menu.passengers"), new Repository<Passenger>()) { }
 
     protected override IEnumerable<(string Field, string Caption)> Columns => new[]
     {
-        (nameof(Passenger.FirstName), "Ad"),
-        (nameof(Passenger.LastName), "Soyad"),
-        (nameof(Passenger.PassportNumber), "Pasaport"),
-        (nameof(Passenger.Nationality), "Uyruk"),
-        (nameof(Passenger.BirthDate), "Doğum Tarihi"),
-        (nameof(Passenger.Age), "Yaş"),              // hesaplanan özellik, veritabanında yok
-        (nameof(Passenger.Email), "E-posta"),
-        (nameof(Passenger.Phone), "Telefon"),
+        (nameof(Passenger.FirstName), L.T("col.firstName")),
+        (nameof(Passenger.LastName), L.T("col.lastName")),
+        (nameof(Passenger.PassportNumber), L.T("col.passport")),
+        (nameof(Passenger.Nationality), L.T("col.nationality")),
+        (nameof(Passenger.BirthDate), L.T("col.birthDate")),
+        (nameof(Passenger.Age), L.T("col.age")),              // hesaplanan özellik, veritabanında yok
+        (nameof(Passenger.Email), L.T("col.email")),
+        (nameof(Passenger.Phone), L.T("col.phone")),
     };
 
     protected override void CustomizeColumns(GridView view)

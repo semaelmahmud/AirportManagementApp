@@ -1,4 +1,5 @@
 ﻿using AirportApp.WinForms.Controls;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 
@@ -16,10 +17,10 @@ public class SplashForm : Form
         ClientSize = AppTheme.S(640, 300);
         BackColor = AppTheme.Navy;
 
-        var banner = new AnimatedBanner("✈  AIRPORT MANAGEMENT", "Havalimanı Yönetim Sistemi") { Dock = DockStyle.Fill };
+        var banner = new AnimatedBanner("✈  AIRPORT MANAGEMENT", L.T("app.subtitle")) { Dock = DockStyle.Fill };
         var status = new Label
         {
-            Text = "Veritabanı hazırlanıyor...",
+            Text = L.T("splash.loading"),
             Dock = DockStyle.Bottom,
             Height = AppTheme.S(30),
             ForeColor = AppTheme.TextMuted,

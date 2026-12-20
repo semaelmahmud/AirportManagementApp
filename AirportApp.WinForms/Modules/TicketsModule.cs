@@ -1,16 +1,17 @@
-﻿using AirportApp.Data;
-using AirportApp.Data.Repositories;
+﻿using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
-using AirportApp.Entities;
+using AirportApp.Data;
 using AirportApp.Entities.Enums;
+using AirportApp.Entities;
 using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Forms;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Reports;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
-using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid;
 
 namespace AirportApp.WinForms.Modules;
 
@@ -39,7 +40,7 @@ public class TicketsModule : XtraUserControl
         var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(64) };
         var title = new LabelControl { Text = "Biletler", Dock = DockStyle.Left, AutoSizeMode = LabelAutoSizeMode.Horizontal };
         title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        title.Appearance.ForeColor = AppTheme.TextLight;
+        title.Appearance.ForeColor = AppTheme.TextPrimary;
         var buttons = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
@@ -66,19 +67,18 @@ public class TicketsModule : XtraUserControl
 
     private void AddColumns()
     {
-        _view.Columns.AddVisible(nameof(Ticket.TicketNumber), "Bilet No");
-        _view.Columns.AddVisible("Passenger.FullName", "Yolcu");
-        _view.Columns.AddVisible("Flight.FlightNumber", "Uçuş");
-        _view.Columns.AddVisible("Flight.DepartureAirport.IataCode", "Nereden");
-        _view.Columns.AddVisible("Flight.ArrivalAirport.IataCode", "Nereye");
-        _view.Columns.AddVisible("Flight.DepartureTime", "Kalkış");
-        _view.Columns.AddVisible(nameof(Ticket.SeatNumber), "Koltuk");
-        _view.Columns.AddVisible(nameof(Ticket.SeatClass), "Sınıf");
-        var price = _view.Columns.AddVisible(nameof(Ticket.Price), "Fiyat");
-        price.DisplayFormat.FormatType = FormatType.Numeric;
-        price.DisplayFormat.FormatString = "#,##0 ₺";
-        _view.Columns.AddVisible(nameof(Ticket.Status), "Durum");
-        _view.Columns.AddVisible(nameof(Ticket.PurchasedAt), "Satış Zamanı");
+        _view.Columns.AddVisible(nameof(Ticket.TicketNumber), L.T("col.ticketNo"));
+        _view.Columns.AddVisible("Passenger.FullName", L.T("col.passenger"));
+        _view.Columns.AddVisible("Flight.FlightNumber", L.T("col.flight"));
+        _view.Columns.AddVisible("Flight.DepartureAirport.IataCode", L.T("col.from"));
+        _view.Columns.AddVisible("Flight.ArrivalAirport.IataCode", L.T("col.to"));
+        _view.Columns.AddVisible("Flight.DepartureTime", L.T("col.departure"));
+        _view.Columns.AddVisible(nameof(Ticket.SeatNumber), L.T("col.seat"));
+        _view.Columns.AddVisible(nameof(Ticket.SeatClass), L.T("col.class"));
+        var price = _view.Columns.AddVisible(nameof(Ticket.Price), L.T("col.price"));
+        GridHelper.MarkAsMoney(price);   // seçili para biriminde göster
+        _view.Columns.AddVisible(nameof(Ticket.Status), L.T("col.status"));
+        _view.Columns.AddVisible(nameof(Ticket.PurchasedAt), L.T("col.purchasedAt"));
 
         // Durum renkleri: iptal kırmızı, check-in açık mor, rezerve (ödenmemiş) soluk.
         _view.RowCellStyle += (s, e) =>

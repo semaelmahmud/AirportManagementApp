@@ -1,4 +1,6 @@
-﻿using AirportApp.WinForms.Theme;
+﻿using AirportApp.WinForms.Localization;
+using AirportApp.WinForms.Theme;
+using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -11,9 +13,9 @@ public static class GridHelper
     {
         view.OptionsBehavior.Editable = false;                  // hücreler doğrudan düzenlenmez, form açılır
         view.OptionsView.ShowGroupPanel = true;                 // sütuna göre gruplama
-        view.GroupPanelText = "Gruplamak için bir sütun başlığını buraya sürükleyin";
+        view.GroupPanelText = L.T("common.groupPanel");
         view.OptionsFind.AlwaysVisible = true;                  // üstte arama kutusu
-        view.OptionsFind.FindNullPrompt = "Ara...";
+        view.OptionsFind.FindNullPrompt = L.T("common.search");
         view.OptionsSelection.EnableAppearanceFocusedCell = false;
         view.OptionsDetail.EnableMasterViewMode = false;        // alt tablo (detay) gösterme
         view.OptionsView.ShowIndicator = false;
@@ -21,9 +23,19 @@ public static class GridHelper
         view.CustomColumnDisplayText += OnCustomColumnDisplayText;
     }
 
+    private const string MoneyTag = "money";
+
+    /// <summary>Sütunu "para" olarak işaretler: TL değerleri seçili para biriminde gösterilir.</summary>
+    public static void MarkAsMoney(GridColumn column) => column.Tag = MoneyTag;
+
     /// <summary>Hücredeki değerin ekranda nasıl yazılacağını belirler.</summary>
     private static void OnCustomColumnDisplayText(object sender, CustomColumnDisplayTextEventArgs e)
     {
+        if (e.Column?.Tag is MoneyTag && e.Value is decimal amount)
+        {
+            e.DisplayText = Money.Format(amount);   // ₺ → seçili para birimi
+            return;
+        }
         switch (e.Value)
         {
             case Enum value:

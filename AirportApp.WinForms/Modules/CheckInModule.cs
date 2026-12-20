@@ -1,16 +1,17 @@
-﻿using AirportApp.Data;
-using AirportApp.Data.Repositories;
+﻿using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
-using AirportApp.Entities;
+using AirportApp.Data;
 using AirportApp.Entities.Enums;
 using AirportApp.Entities.Rules;
+using AirportApp.Entities;
 using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Forms;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
-using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid;
 
 namespace AirportApp.WinForms.Modules;
 
@@ -81,12 +82,12 @@ public class CheckInModule : XtraUserControl
         GridHelper.Configure(_view);
         _view.OptionsView.ShowGroupPanel = false;
         _view.OptionsFind.AlwaysVisible = false;
-        _view.Columns.AddVisible(nameof(Baggage.TagNumber), "Etiket No");
-        var weight = _view.Columns.AddVisible(nameof(Baggage.WeightKg), "Ağırlık");
+        _view.Columns.AddVisible(nameof(Baggage.TagNumber), L.T("col.tag"));
+        var weight = _view.Columns.AddVisible(nameof(Baggage.WeightKg), L.T("col.weight"));
         weight.DisplayFormat.FormatType = FormatType.Numeric;
         weight.DisplayFormat.FormatString = "0.0 kg";
-        _view.Columns.AddVisible(nameof(Baggage.Status), "Durum");
-        _view.Columns.AddVisible(nameof(Baggage.CreatedAt), "Kabul Zamanı");
+        _view.Columns.AddVisible(nameof(Baggage.Status), L.T("col.status"));
+        _view.Columns.AddVisible(nameof(Baggage.CreatedAt), L.T("col.acceptedAt"));
 
         // Dock sırası: Fill önce, Top olanlar alttan yukarı doğru.
         Controls.Add(_grid);
@@ -105,7 +106,7 @@ public class CheckInModule : XtraUserControl
     {
         var label = new LabelControl { Text = text, Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = AppTheme.S(height) };
         label.Appearance.Font = new Font("Segoe UI Semibold", size);
-        label.Appearance.ForeColor = AppTheme.TextLight;
+        label.Appearance.ForeColor = AppTheme.TextPrimary;
         return label;
     }
 
@@ -175,7 +176,7 @@ public class CheckInModule : XtraUserControl
     {
         decimal fee = FareCalculator.ExcessBaggageFee(_weight.Value);
         _fee.Text = fee > 0
-            ? $"Fazla bagaj ücreti: {fee:#,##0} ₺"
+            ? $"Fazla bagaj ücreti: {Money.Format(fee)}"
             : $"Ücretsiz hak: {Baggage.FreeAllowanceKg:0} kg";
     }
 
@@ -214,7 +215,7 @@ public class CheckInModule : XtraUserControl
             ShowTicket();
             decimal fee = FareCalculator.ExcessBaggageFee(bag.WeightKg);
             string message = $"Bagaj kabul edildi. Etiket: {bag.TagNumber}";
-            if (fee > 0) message += $"{Environment.NewLine}Fazla bagaj ücreti: {fee:#,##0} ₺";
+            if (fee > 0) message += $"{Environment.NewLine}Fazla bagaj ücreti: {Money.Format(fee)}";
             XtraMessageBox.Show(FindForm(), message, "Bagaj", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (BusinessRuleException ex)

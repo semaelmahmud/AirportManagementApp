@@ -1,9 +1,9 @@
-﻿using AirportApp.Data;
-using AirportApp.Data.Seed;
+﻿using AirportApp.Data.Seed;
 using AirportApp.Data.Services;
+using AirportApp.Data;
 using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Forms;
-using System.Globalization;
+using AirportApp.WinForms.Localization;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using Microsoft.EntityFrameworkCore;
@@ -16,15 +16,13 @@ namespace AirportApp.WinForms
         [STAThread]
         static void Main()
         {
-            // Uygulama dili Türkçe: tarihler "20 Aralık 2026", sayılar "1.250,50" biçiminde görünür.
-            var turkish = new CultureInfo("tr-TR");
-            CultureInfo.DefaultThreadCurrentCulture = turkish;
-            CultureInfo.DefaultThreadCurrentUICulture = turkish;
-            Thread.CurrentThread.CurrentCulture = turkish;
-            Thread.CurrentThread.CurrentUICulture = turkish;
-
             ApplicationConfiguration.Initialize();
-            AppTheme.Apply();   // DevExpress teması ve yazı tipi
+
+            // Kullanıcı tercihleri: dil (tarih/sayı biçimi de buna göre), para birimi, tema.
+            UserPreferences.Load();
+            L.SetLanguage(UserPreferences.Current.Language);
+            Money.SetCurrency(UserPreferences.Current.Currency);
+            AppTheme.Apply(UserPreferences.Current.DarkTheme);   // DevExpress teması ve yazı tipi
 
             // Açılış ekranı görünürken veritabanı arka planda hazırlanır.
             // Veritabanı hazır değilse uygulamayı açmanın anlamı yok.
@@ -80,6 +78,7 @@ namespace AirportApp.WinForms
                         using var db = new AirportDbContext();
                         db.Database.Migrate();
                         DataSeeder.Seed(db);
+                        CurrencyService.Refresh();   // TCMB kurları (internet yoksa önbellek/yaklaşık)
                     }
                     catch (Exception ex)
                     {

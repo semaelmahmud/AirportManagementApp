@@ -1,6 +1,7 @@
 ﻿using AirportApp.Data.Repositories;
 using AirportApp.Entities;
 using AirportApp.WinForms.Editors;
+using AirportApp.WinForms.Localization;
 using DevExpress.Data;
 using DevExpress.XtraGrid.Views.Grid;
 
@@ -9,14 +10,14 @@ namespace AirportApp.WinForms.Modules;
 /// <summary>Havayolları ekranı.</summary>
 public class AirlinesModule : CrudModule<Airline>
 {
-    public AirlinesModule() : base("Havayolları", new Repository<Airline>()) { }
+    public AirlinesModule() : base(L.T("menu.airlines"), new Repository<Airline>()) { }
 
     protected override IEnumerable<(string Field, string Caption)> Columns => new[]
     {
-        (nameof(Airline.IataCode), "Kod"),
-        (nameof(Airline.Name), "Havayolu"),
-        (nameof(Airline.Country), "Ülke"),
-        (nameof(Airline.TicketPrefix), "Bilet Ön Eki"),
+        (nameof(Airline.IataCode), L.T("col.code")),
+        (nameof(Airline.Name), L.T("col.airline")),
+        (nameof(Airline.Country), L.T("col.country")),
+        (nameof(Airline.TicketPrefix), L.T("col.ticketPrefix")),
     };
 
     protected override void CustomizeColumns(GridView view)

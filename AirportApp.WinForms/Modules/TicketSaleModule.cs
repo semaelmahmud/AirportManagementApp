@@ -44,7 +44,7 @@ public class TicketSaleModule : XtraUserControl
 
         var title = new LabelControl { Text = "Bilet Satışı", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = AppTheme.S(52) };
         title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        title.Appearance.ForeColor = AppTheme.TextLight;
+        title.Appearance.ForeColor = AppTheme.TextPrimary;
 
         // --- Sol: seçimler (DevExpress LayoutControl) ---
         var left = new LayoutControl { Dock = DockStyle.Left, Width = AppTheme.S(560) };
@@ -112,7 +112,7 @@ public class TicketSaleModule : XtraUserControl
         _flights = new FlightRepository().GetBookable()
             .Select(f => new FlightOption(
                 f.Id,
-                $"{f.FlightNumber}   {f.DepartureAirport.IataCode} → {f.ArrivalAirport.IataCode}   {f.DepartureTime:dd.MM HH:mm}   ({f.BasePrice:#,##0} ₺)",
+                $"{f.FlightNumber}   {f.DepartureAirport.IataCode} → {f.ArrivalAirport.IataCode}   {f.DepartureTime:dd.MM HH:mm}   ({Money.Format(f.BasePrice)})",
                 f.BasePrice,
                 f.Capacity))
             .ToList();
@@ -170,7 +170,7 @@ public class TicketSaleModule : XtraUserControl
         SeatClass seatClass = SeatLayout.ClassOf(seat);
         decimal price = FareCalculator.ForSeatClass(flight.BasePrice, seatClass);
         _seatInfo.Text = $"{seat}  •  {EnumText.Of(seatClass)}";
-        _price.Text = $"{price:#,##0} ₺";
+        _price.Text = Money.Format(price);
     }
 
     private void AddPassenger()
