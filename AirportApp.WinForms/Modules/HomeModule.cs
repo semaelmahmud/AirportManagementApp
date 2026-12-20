@@ -1,6 +1,7 @@
 ﻿using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
 using AirportApp.WinForms.Common;
+using AirportApp.WinForms.Controls;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
@@ -14,15 +15,27 @@ public class HomeModule : XtraUserControl
     private readonly FlowLayoutPanel _tiles;
     private readonly GridControl _grid;
     private readonly GridView _view;
+    private readonly DeparturesTicker _ticker = new() { Dock = DockStyle.Top };
+
+    // Sayarak artan sayılar: (etiket, hedef değer). Zamanlayıcı her adımda biraz yaklaştırır.
+    private readonly List<(Label Label, int Target)> _counters = new();
+    private readonly System.Windows.Forms.Timer _countTimer = new() { Interval = 30 };
+    private int _countStep;
+    private const int CountSteps = 30;   // ≈ 0,9 saniye
 
     public HomeModule()
     {
         Dock = DockStyle.Fill;
         Padding = AppTheme.P(20, 12, 20, 12);
 
-        var title = new LabelControl { Text = "Genel Bakış", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = AppTheme.S(52) };
-        title.Appearance.Font = new Font("Segoe UI Semibold", 18f);
-        title.Appearance.ForeColor = AppTheme.TextLight;
+        // Hareketli karşılama alanı
+        string name = Session.CurrentUser?.FullName ?? "";
+        var hero = new AnimatedBanner($"Hoş geldin, {name}", $"{DateTime.Today:dd MMMM yyyy, dddd}  •  Genel Bakış")
+        {
+            Dock = DockStyle.Top,
+            Height = AppTheme.S(140),
+        };
+        var spacer = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(14) };
 
         _tiles = new FlowLayoutPanel { Dock = DockStyle.Top, Height = AppTheme.S(130), WrapContents = false };
 
@@ -48,7 +61,11 @@ public class HomeModule : XtraUserControl
         Controls.Add(_grid);
         Controls.Add(gridTitle);
         Controls.Add(_tiles);
-        Controls.Add(title);
+        Controls.Add(spacer);
+        Controls.Add(_ticker);
+        Controls.Add(hero);
+
+        _countTimer.Tick += (s, e) => AnimateCounters();
     }
 
     protected override void OnLoad(EventArgs e)
@@ -62,7 +79,15 @@ public class HomeModule : XtraUserControl
             _tiles.Controls.Add(CreateTile("Bugün Uçacak Yolcu", stats.TodayPassengers));
             _tiles.Controls.Add(CreateTile("Rötarlı Uçuş", stats.DelayedFlights));
             _tiles.Controls.Add(CreateTile("Kayıtlı Yolcu", stats.TotalPassengers));
-            _grid.DataSource = new FlightRepository().GetUpcoming(25);
+            var upcoming = new FlightRepository().GetUpcoming(25);
+            _grid.DataSource = upcoming;
+
+            // Kayan bant: ilk 12 kalkış, tabela biçiminde
+            _ticker.SetItems(upcoming.Take(12).Select(f =>
+                $"{f.FlightNumber}  {f.DepartureAirport.City.ToUpper()} → {f.ArrivalAirport.City.ToUpper()}  " +
+                $"{f.DepartureTime:HH:mm}  KAPI {f.Gate ?? "-"}  {EnumText.Of(f.Status).ToUpper()}"));
+
+            _countTimer.Start();
         }
         catch (Exception ex)
         {
@@ -70,8 +95,28 @@ public class HomeModule : XtraUserControl
         }
     }
 
+    /// <summary>
+    /// Sayaç animasyonu: her adımda değer = hedef × ilerleme. İlerleme "ease-out" eğrisiyle
+    /// hesaplanır (başta hızlı, sona doğru yavaş), böylece sayı yumuşakça durur.
+    /// </summary>
+    private void AnimateCounters()
+    {
+        _countStep++;
+        double t = Math.Min(1.0, _countStep / (double)CountSteps);
+        double eased = 1 - Math.Pow(1 - t, 3);
+        foreach (var (label, target) in _counters)
+            label.Text = ((int)Math.Round(target * eased)).ToString("N0");
+        if (t >= 1.0) _countTimer.Stop();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _countTimer.Dispose();
+        base.Dispose(disposing);
+    }
+
     /// <summary>Lacivert zeminli, mor büyük sayılı özet kutucuğu.</summary>
-    private static Control CreateTile(string caption, int value)
+    private Control CreateTile(string caption, int value)
     {
         var tile = new Panel
         {
@@ -82,7 +127,7 @@ public class HomeModule : XtraUserControl
         };
         var number = new Label
         {
-            Text = value.ToString("N0"),
+            Text = "0",   // animasyon 0'dan başlar
             Dock = DockStyle.Top,
             Height = AppTheme.S(52),
             ForeColor = AppTheme.AccentLight,
@@ -99,6 +144,7 @@ public class HomeModule : XtraUserControl
         // Top dock: sonra eklenen üstte durur, bu yüzden önce alt satır eklenir.
         tile.Controls.Add(text);
         tile.Controls.Add(number);
+        _counters.Add((number, value));
         return tile;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Modules;
 using AirportApp.WinForms.Theme;
+using DevExpress.Utils.Animation;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 
@@ -15,6 +16,9 @@ public class MainForm : XtraForm
     private readonly Panel _content = new() { Dock = DockStyle.Fill };
     private readonly AccordionControl _menu = new() { Dock = DockStyle.Left, Width = AppTheme.S(250) };
 
+    // Ekran değişirken solarak geçiş (DevExpress TransitionManager).
+    private readonly TransitionManager _transitions = new();
+
     // Menü öğesi → o öğeye tıklanınca açılacak ekranı oluşturan fonksiyon.
     private readonly Dictionary<AccordionControlElement, Func<Control>> _modules = new();
 
@@ -28,6 +32,7 @@ public class MainForm : XtraForm
         MinimumSize = AppTheme.S(1100, 700);
 
         BuildMenu();
+        _transitions.Transitions.Add(new Transition { Control = _content, TransitionType = new FadeTransition() });
 
         Controls.Add(_content);
         Controls.Add(_menu);
@@ -132,6 +137,21 @@ public class MainForm : XtraForm
 
     /// <summary>Ortadaki alanda verilen ekranı gösterir; öncekini kapatır.</summary>
     private void ShowModule(Control module)
+    {
+        // Pencere henüz ekranda değilse (ilk açılış) efekt uygulanmaz.
+        bool animate = _content.IsHandleCreated;
+        if (animate) _transitions.StartTransition(_content);
+        try
+        {
+            ReplaceModule(module);
+        }
+        finally
+        {
+            if (animate) _transitions.EndTransition();
+        }
+    }
+
+    private void ReplaceModule(Control module)
     {
         var old = _content.Controls.Cast<Control>().ToList();
         _content.Controls.Clear();

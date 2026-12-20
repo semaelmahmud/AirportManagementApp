@@ -26,8 +26,9 @@ namespace AirportApp.WinForms
             ApplicationConfiguration.Initialize();
             AppTheme.Apply();   // DevExpress teması ve yazı tipi
 
+            // Açılış ekranı görünürken veritabanı arka planda hazırlanır.
             // Veritabanı hazır değilse uygulamayı açmanın anlamı yok.
-            if (!PrepareDatabase()) return;
+            if (!PrepareDatabaseWithSplash()) return;
 
             // İlk açılış: hiç kullanıcı yoksa yönetici hesabı oluşturulur.
             // (Koda hazır bir parola yazmıyoruz; föy kuralı: parolalar koda/repoya girmez.)
@@ -62,25 +63,44 @@ namespace AirportApp.WinForms
         }
 
         /// <summary>
-        /// Eksik migration'ları uygular (veritabanı yoksa oluşturur),
-        /// veritabanı boşsa örnek verileri ekler.
+        /// Açılış ekranını gösterir; veritabanı işini ayrı bir iş parçacığında (Task) yapar.
+        /// Böylece pencere donmaz ve animasyon akmaya devam eder.
         /// </summary>
-        private static bool PrepareDatabase()
+        private static bool PrepareDatabaseWithSplash()
         {
-            try
+            Exception? error = null;
+            using (var splash = new SplashForm())
             {
-                using var db = new AirportDbContext();
-                db.Database.Migrate();
-                DataSeeder.Seed(db);
-                return true;
+                splash.Show();
+                var started = DateTime.Now;
+                var task = Task.Run(() =>
+                {
+                    try
+                    {
+                        using var db = new AirportDbContext();
+                        db.Database.Migrate();
+                        DataSeeder.Seed(db);
+                    }
+                    catch (Exception ex)
+                    {
+                        error = ex;
+                    }
+                });
+
+                // İş bitene kadar (ve en az 1,5 sn) pencere olaylarını işlemeye devam et.
+                while (!task.IsCompleted || DateTime.Now - started < TimeSpan.FromSeconds(1.5))
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(15);
+                }
+                splash.Close();
             }
-            catch (Exception ex)
-            {
-                XtraMessageBox.Show(
-                    "Veritabanı hazırlanamadı:" + Environment.NewLine + Environment.NewLine + ex.Message,
-                    "Airport Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return false;
-            }
+
+            if (error is null) return true;
+            XtraMessageBox.Show(
+                "Veritabanı hazırlanamadı:" + Environment.NewLine + Environment.NewLine + error.Message,
+                "Airport Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
     }
 }

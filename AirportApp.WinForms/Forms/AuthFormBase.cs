@@ -1,4 +1,5 @@
-﻿using AirportApp.WinForms.Theme;
+﻿using AirportApp.WinForms.Controls;
+using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
 using DevExpress.XtraLayout;
 
@@ -26,19 +27,12 @@ public abstract class AuthFormBase : XtraForm
         MinimizeBox = false;
         ClientSize = AppTheme.S(width, height);
 
-        var header = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(110), BackColor = AppTheme.Navy, Padding = AppTheme.P(28, 18, 28, 12) };
-        var subtitleLabel = new Label
+        // Hareketli başlık: uçan uçak + yıldızlar (Controls/AnimatedBanner.cs)
+        var header = new AnimatedBanner("✈  AIRPORT MANAGEMENT", subtitle)
         {
-            Text = subtitle, Dock = DockStyle.Top, Height = AppTheme.S(30),
-            ForeColor = AppTheme.TextMuted, Font = new Font("Segoe UI", 10.5f),
+            Dock = DockStyle.Top,
+            Height = AppTheme.S(130),
         };
-        var titleLabel = new Label
-        {
-            Text = "✈  AIRPORT MANAGEMENT", Dock = DockStyle.Top, Height = AppTheme.S(44),
-            ForeColor = AppTheme.TextLight, Font = new Font("Segoe UI Semibold", 16f),
-        };
-        header.Controls.Add(subtitleLabel);
-        header.Controls.Add(titleLabel);
 
         Controls.Add(_layout);
         Controls.Add(new Panel { Dock = DockStyle.Top, Height = AppTheme.S(3), BackColor = AppTheme.Accent });
