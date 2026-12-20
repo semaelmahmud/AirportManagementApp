@@ -24,6 +24,9 @@ public class MainForm : XtraForm
     private readonly Dictionary<string, AccordionControlElement> _menuItems = new();
     private Panel _content = new();
     private AccordionControl _menu = new();
+    private Control? _currentModule;                 // ortadaki ekran
+    private HelpButton _helpButton = new("");        // sağ alttaki "✦ Yardım" düğmesi
+    private Panel _assistantPanel = new();           // sağdan açılan sohbet paneli
     private string _currentKey = "home";
 
     /// <summary>Kullanıcı "Çıkış Yap"a bastıysa true: giriş ekranına dönülür.</summary>
@@ -74,15 +77,64 @@ public class MainForm : XtraForm
         RightToLeftLayout = L.Current.IsRightToLeft;
 
         _content = new Panel { Dock = DockStyle.Fill };
+        _currentModule = null;
         _menu = new AccordionControl { Dock = DockStyle.Left, Width = AppTheme.S(270) };
         BuildMenu();
         _transitions.Transitions.Add(new Transition { Control = _content, TransitionType = new FadeTransition() });
 
+        // Sağ alttaki Yardım düğmesi içerik alanının üstünde durur; pencere büyüyünce yerini korur.
+        _helpButton = new HelpButton(L.T("help.button"));
+        _helpButton.Click += (s, e) => ToggleAssistant();
+        _content.Controls.Add(_helpButton);
+        _content.Resize += (s, e) => PlaceHelpButton();
+        _assistantPanel = BuildAssistantPanel();
+
         Controls.Add(_content);
+        Controls.Add(_assistantPanel);
         Controls.Add(_menu);
         Controls.Add(GradientLine());
         Controls.Add(BuildHeader());
         ResumeLayout();
+    }
+
+    /// <summary>Sohbet paneli: üstte başlık ve ✕, altında asistan ekranı. Başta gizli.</summary>
+    private Panel BuildAssistantPanel()
+    {
+        var panel = new Panel { Dock = DockStyle.Right, Width = AppTheme.S(480), Visible = false };
+        var bar = new Panel { Dock = DockStyle.Top, Height = AppTheme.S(44) };
+        bar.Paint += (s, e) =>
+        {
+            using var brush = new LinearGradientBrush(bar.ClientRectangle.IsEmpty ? new Rectangle(0, 0, 1, 1) : bar.ClientRectangle,
+                Color.FromArgb(59, 91, 236), Color.FromArgb(192, 38, 211), 0f);
+            e.Graphics.FillRectangle(brush, bar.ClientRectangle);
+            TextRenderer.DrawText(e.Graphics, "✦  " + L.T("menu.assistant"), new Font("Segoe UI Semibold", 11f),
+                new Rectangle(AppTheme.S(14), 0, bar.Width, bar.Height), Color.White, TextFormatFlags.VerticalCenter);
+        };
+        var close = AppTheme.Button("✕", (s, e) => ToggleAssistant());
+        close.Dock = DockStyle.Right;
+        close.Width = AppTheme.S(48);
+        bar.Controls.Add(close);
+
+        // Asistan ekranı bir kez oluşturulur; ekran değişse de konuşma geçmişi korunur.
+        panel.Controls.Add(new AssistantModule { Dock = DockStyle.Fill });
+        panel.Controls.Add(bar);
+        return panel;
+    }
+
+    /// <summary>Sohbet panelini açar/kapatır.</summary>
+    private void ToggleAssistant()
+    {
+        _assistantPanel.Visible = !_assistantPanel.Visible;
+        PlaceHelpButton();
+    }
+
+    /// <summary>Yardım düğmesini içerik alanının sağ alt köşesine yerleştirir ve en öne getirir.</summary>
+    private void PlaceHelpButton()
+    {
+        _helpButton.Location = new Point(
+            _content.ClientSize.Width - _helpButton.Width - AppTheme.S(28),
+            _content.ClientSize.Height - _helpButton.Height - AppTheme.S(24));
+        _helpButton.BringToFront();
     }
 
     /// <summary>Başlığın altında mordan altına geçen ince çizgi.</summary>
@@ -298,12 +350,17 @@ public class MainForm : XtraForm
         if (animate) _transitions.StartTransition(_content);
         try
         {
-            var old = _content.Controls.Cast<Control>().ToList();
-            _content.Controls.Clear();
-            foreach (var control in old) control.Dispose();   // bellek sızıntısını önle
+            // Sadece eski ekranı kaldır; Yardım düğmesi yerinde kalsın.
+            if (_currentModule is not null)
+            {
+                _content.Controls.Remove(_currentModule);
+                _currentModule.Dispose();   // bellek sızıntısını önle
+            }
 
             module.Dock = DockStyle.Fill;
             _content.Controls.Add(module);
+            _currentModule = module;
+            PlaceHelpButton();   // düğme yeni ekranın üstünde kalsın
         }
         finally
         {

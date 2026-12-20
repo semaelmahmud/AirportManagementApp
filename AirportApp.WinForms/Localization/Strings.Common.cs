@@ -56,6 +56,8 @@ public static partial class L
         Add("menu.customer", "Müşteri İlişkileri", "Customer Care", "خدمة العملاء", "Atención al cliente", "Assistenza clienti", "Relation client", "Работа с клиентами", "Kundenservice", "Klantenservice", "고객 관리");
         Add("menu.feedback", "Değerlendirme ve Şikayet", "Reviews & Complaints", "التقييمات والشكاوى", "Opiniones y quejas", "Recensioni e reclami", "Avis et réclamations", "Отзывы и жалобы", "Bewertungen & Beschwerden", "Beoordelingen & klachten", "리뷰 및 불만");
         Add("menu.assistant", "Yapay Zeka Asistanı", "AI Assistant", "المساعد الذكي", "Asistente de IA", "Assistente IA", "Assistant IA", "ИИ-ассистент", "KI-Assistent", "AI-assistent", "AI 어시스턴트");
+        Add("help.button", "Yardım", "Help", "مساعدة", "Ayuda", "Aiuto", "Aide", "Помощь", "Hilfe", "Help", "도움말");
+        Add("help.close", "Kapat", "Close", "إغلاق", "Cerrar", "Chiudi", "Fermer", "Закрыть", "Schließen", "Sluiten", "닫기");
         Add("menu.employees", "Personel", "Staff", "الموظفون", "Personal", "Personale", "Personnel", "Персонал", "Personal", "Personeel", "직원");
     }
 }
