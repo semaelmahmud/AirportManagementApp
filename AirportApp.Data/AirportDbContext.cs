@@ -23,6 +23,8 @@ public class AirportDbContext : DbContext
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<Baggage> Baggages => Set<Baggage>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

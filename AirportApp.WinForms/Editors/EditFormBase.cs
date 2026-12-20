@@ -1,4 +1,5 @@
-﻿using AirportApp.Data;
+﻿using System.ComponentModel;
+using AirportApp.Data;
 using AirportApp.Entities.Common;
 using AirportApp.WinForms.Theme;
 using DevExpress.XtraEditors;
@@ -17,6 +18,12 @@ public abstract class EditFormBase<T> : XtraForm where T : BaseEntity
     protected T Entity { get; }
 
     /// <summary>Kaydet'e basılınca çalışacak işlem (Repository.Add veya Repository.Update).</summary>
+    /// <remarks>
+    /// [DesignerSerializationVisibility(Hidden)]: bu özellik çalışma anında koddan verilir;
+    /// Visual Studio'nun form tasarımcısı onu .Designer.cs dosyasına yazmaya çalışmasın.
+    /// </remarks>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Action<T>? SaveAction { get; set; }
 
     private readonly LayoutControl _layout;

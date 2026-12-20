@@ -24,10 +24,10 @@ public class BookingService
     }
 
     /// <summary>
-    /// Bilet keser. Tüm kurallar burada kontrol edilir; bir kural bozulursa
+    /// Bilet keser (durum: Rezerve; ödeme PaymentService ile alınır). Tüm kurallar burada kontrol edilir; bir kural bozulursa
     /// BusinessRuleException fırlatılır ve hiçbir şey kaydedilmez.
     /// </summary>
-    public Ticket Book(int flightId, int passengerId, string seatNumber, bool payNow)
+    public Ticket Book(int flightId, int passengerId, string seatNumber)
     {
         using var db = new AirportDbContext();
         using var transaction = db.Database.BeginTransaction();
@@ -66,7 +66,6 @@ public class BookingService
             Price = FareCalculator.ForSeatClass(flight.BasePrice, seatClass),
             PurchasedAt = DateTime.Now,
         };
-        if (payNow) ticket.MarkAsPaid();
 
         db.Tickets.Add(ticket);
         try
@@ -82,9 +81,8 @@ public class BookingService
         return ticket;
     }
 
-    // Durum değişiklikleri. Kurallar Ticket sınıfının içinde (MarkAsPaid, CheckIn, Cancel);
+    // Durum değişiklikleri. Kurallar Ticket sınıfının içinde (CheckIn, Cancel). Ödeme: PaymentService.
     // burada sadece kaydı bulup ilgili metodu çağırıyoruz. Action<Ticket>: metodu parametre olarak geçmek.
-    public void Pay(int ticketId) => ChangeTicket(ticketId, t => t.MarkAsPaid());
     public void Cancel(int ticketId) => ChangeTicket(ticketId, t => t.Cancel());
 
     /// <summary>Check-in kalkıştan en erken kaç saat önce açılır.</summary>

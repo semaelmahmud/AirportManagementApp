@@ -28,6 +28,12 @@ public static class EnumText
         [BaggageStatus.Arrived] = "Varışta",
         [BaggageStatus.Delivered] = "Teslim edildi",
         [BaggageStatus.Lost] = "Kayıp",
+
+        [UserRole.Admin] = "Yönetici",
+        [UserRole.Staff] = "Personel",
+
+        [PaymentMethod.Card] = "Kart",
+        [PaymentMethod.Cash] = "Nakit",
     };
 
     /// <summary>Türkçe karşılığı varsa onu, yoksa enum'un kendi adını döndürür.</summary>
