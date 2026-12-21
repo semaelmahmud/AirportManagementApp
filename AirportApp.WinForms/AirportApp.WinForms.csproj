@@ -26,10 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Gizli ayar dosyası: varsa .exe'nin yanına kopyalanır. Repoya yüklenmez. -->
-    <None Include="appsettings.json" Condition="Exists('appsettings.json')">
+    <!-- Gizli ayar dosyası: varsa .exe'nin yanına kopyalanır ve setup paketine girer. Repoya yüklenmez. -->
+    <None Remove="appsettings.json" />
+    <Content Include="appsettings.json" Condition="Exists('appsettings.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    </Content>
   </ItemGroup>
 
 </Project>
