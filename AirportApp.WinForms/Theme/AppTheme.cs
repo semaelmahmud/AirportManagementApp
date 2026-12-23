@@ -56,7 +56,7 @@ public static class AppTheme
     {
         IsDark = dark;
         if (dark) UserLookAndFeel.Default.SetSkinStyle("WXI", "Darkness");
-        else UserLookAndFeel.Default.SetSkinStyle("WXI");   // WXI'nin varsayılan paleti açıktır
+        else UserLookAndFeel.Default.SetSkinStyle("WXI", "Clearness");   // WXI'nin açık paleti (palet adı verilmezse önceki koyu palet kalıyordu)
     }
 
     /// <summary>Uygulama açılırken bir kez çağrılır: ekran ölçeği, yazı tipi ve DevExpress teması.</summary>

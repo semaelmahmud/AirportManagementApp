@@ -24,8 +24,9 @@ public class ETicketReport : XtraReport
         ReportUnit = ReportUnit.TenthsOfAMillimeter;
         DisplayName = $"E-Bilet {ticket.TicketNumber}";
 
-        var detail = new DetailBand { HeightF = 1900 };
-        Bands.Add(detail);
+        var detail = new DetailBand();
+        Bands.Add(detail);          // önce rapora eklenir ki ölçüler milimetrenin onda biri olarak okunsun
+        detail.HeightF = 1900;
 
         Flight f = ticket.Flight;
         ReportHelper.Header(detail, "ELEKTRONİK BİLET / E-TICKET",
@@ -51,11 +52,11 @@ public class ETicketReport : XtraReport
         {
             Symbology = new QRCodeGenerator(),
             Text = $"{ticket.TicketNumber}|{f.FlightNumber}|{f.DepartureTime:yyyyMMddHHmm}|{ticket.SeatNumber}",
-            BoundsF = new RectangleF(1250, 250, 400, 400),
             AutoModule = true,
             ShowText = false,
         };
         detail.Controls.Add(qr);
+        qr.BoundsF = new RectangleF(1250, 250, 400, 400);
 
         // --- Uçuş bilgileri tablosu (etiket: değer) ---
         y = 720;

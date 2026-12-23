@@ -330,6 +330,8 @@ public class MainForm : XtraForm
         if (!_factories.TryGetValue(key, out var create)) return;
         _currentKey = key;
         ShowModule(create());
+        // Asistan ekranında Yardım düğmesi gereksiz ve "Gönder" düğmesinin üstüne geliyordu.
+        _helpButton.Visible = key != "assistant";
         if (_menuItems.TryGetValue(key, out var item)) _menu.SelectedElement = item;
     }
 

@@ -33,22 +33,30 @@ public class SalesReport : XtraReport
         DataSource = rows;   // rapor bu listeyi satır satır basar
 
         // Rapor başlığı (sadece ilk sayfa)
-        var reportHeader = new ReportHeaderBand { HeightF = 260 };
+        var reportHeader = new ReportHeaderBand();
+        Bands.Add(reportHeader);
+        reportHeader.HeightF = 260;
         ReportHelper.Header(reportHeader, "SATIŞ RAPORU",
             $"{from:dd.MM.yyyy} – {to:dd.MM.yyyy}   •   Hazırlayan: {preparedBy ?? "-"}   •   {DateTime.Now:dd.MM.yyyy HH:mm}", ContentWidth);
 
         // Sütun başlıkları (her sayfada)
-        var pageHeader = new PageHeaderBand { HeightF = 60 };
+        var pageHeader = new PageHeaderBand();
+        Bands.Add(pageHeader);
+        pageHeader.HeightF = 60;
         foreach (var c in Columns)
             ReportHelper.Label(pageHeader, c.Caption, c.X, 0, c.W, 55, 8.5f, bold: true, AppTheme.Navy, Color.FromArgb(232, 228, 250), c.Align);
 
         // Grup başlığı: havayolu adı
-        var groupHeader = new GroupHeaderBand { HeightF = 70 };
+        var groupHeader = new GroupHeaderBand();
+        Bands.Add(groupHeader);
+        groupHeader.HeightF = 70;
         groupHeader.GroupFields.Add(new GroupField(nameof(SalesRow.Airline)));
         Bind(ReportHelper.Label(groupHeader, "", 0, 10, ContentWidth, 55, 11, bold: true, AppTheme.Accent), "[Airline]");
 
         // Detay: her bilet bir satır
-        var detail = new DetailBand { HeightF = 50 };
+        var detail = new DetailBand();
+        Bands.Add(detail);
+        detail.HeightF = 50;
         foreach (var c in Columns)
         {
             var cell = ReportHelper.Label(detail, "", c.X, 0, c.W, 48, 8.5f, alignment: c.Align);
@@ -58,14 +66,18 @@ public class SalesReport : XtraReport
         }
 
         // Grup sonu: o havayolunun toplamı
-        var groupFooter = new GroupFooterBand { HeightF = 70 };
+        var groupFooter = new GroupFooterBand();
+        Bands.Add(groupFooter);
+        groupFooter.HeightF = 70;
         var groupCount = ReportHelper.Label(groupFooter, "", 0, 5, 1000, 55, 9, bold: true, foreColor: Color.DimGray);
         AddSummary(groupCount, "sumCount([TicketNumber])", SummaryRunning.Group, "{0} bilet");
         var groupSum = ReportHelper.Label(groupFooter, "", 1100, 5, 550, 55, 10, bold: true, alignment: TextAlignment.MiddleRight);
         AddSummary(groupSum, "sumSum([Price])", SummaryRunning.Group, "Toplam: {0:#,##0.00} ₺");
 
         // Rapor sonu: genel toplam
-        var reportFooter = new ReportFooterBand { HeightF = 120 };
+        var reportFooter = new ReportFooterBand();
+        Bands.Add(reportFooter);
+        reportFooter.HeightF = 120;
         ReportHelper.Label(reportFooter, "", 0, 10, ContentWidth, 6, backColor: AppTheme.Accent);
         var totalCount = ReportHelper.Label(reportFooter, "", 0, 30, 1000, 70, 11, bold: true, AppTheme.Navy);
         AddSummary(totalCount, "sumCount([TicketNumber])", SummaryRunning.Report, "GENEL: {0} bilet");
@@ -73,16 +85,18 @@ public class SalesReport : XtraReport
         AddSummary(totalSum, "sumSum([Price])", SummaryRunning.Report, "{0:#,##0.00} ₺");
 
         // Sayfa altı: sayfa numarası
-        var pageFooter = new PageFooterBand { HeightF = 60 };
+        var pageFooter = new PageFooterBand();
+        Bands.Add(pageFooter);
+        pageFooter.HeightF = 60;
         var pageInfo = new XRPageInfo
         {
-            BoundsF = new RectangleF(1250, 10, 400, 45),
             TextFormatString = "Sayfa {0} / {1}",
             TextAlignment = TextAlignment.MiddleRight,
         };
         pageFooter.Controls.Add(pageInfo);
-
-        Bands.AddRange(new Band[] { reportHeader, pageHeader, groupHeader, detail, groupFooter, reportFooter, pageFooter });
+        pageInfo.BoundsF = new RectangleF(1250, 10, 400, 45);
+        // Not: bantlar oluşturulur oluşturulmaz rapora eklenir; böylece tüm ölçüler
+        // milimetrenin onda biri olarak okunur (aksi hâlde 2,54 kat büyüyordu).
     }
 
     /// <summary>Etiketi bir veri alanına bağlar: rapor her satırda alanın değerini yazar.</summary>

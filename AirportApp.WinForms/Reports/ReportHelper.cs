@@ -21,7 +21,6 @@ public static class ReportHelper
         var label = new XRLabel
         {
             Text = text,
-            BoundsF = new RectangleF(x, y, width, height),
             Font = new DXFont(FontName, fontSize, bold ? DXFontStyle.Bold : DXFontStyle.Regular),
             ForeColor = foreColor ?? Color.FromArgb(30, 30, 40),
             BackColor = backColor ?? Color.Transparent,
@@ -29,7 +28,10 @@ public static class ReportHelper
             Padding = new PaddingInfo(8, 8, 0, 0),
             Multiline = true,
         };
+        // Önce banda eklenir, SONRA konum verilir: banda eklenmeden verilen ölçüler
+        // varsayılan birimde (inçin yüzde biri) sayılıp 2,54 kat büyüyordu.
         band.Controls.Add(label);
+        label.BoundsF = new RectangleF(x, y, width, height);
         return label;
     }
 

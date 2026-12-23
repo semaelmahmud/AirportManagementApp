@@ -2,7 +2,20 @@
 
 Nesne Tabanlı Programlama dersi dönem projesi. Bir havalimanının günlük operasyonunu yöneten, **C# / Windows Forms / DevExpress** ile yazılmış masaüstü uygulaması: uçuşlar, bilet satışı ve koltuk seçimi, ödeme, check-in, bagaj takibi, yolcu ve personel kayıtları, raporlar, müşteri geri bildirimleri ve yapay zeka desteği.
 
-> **Geliştirici:** Sema Elmahmud · **Ders:** Nesne Tabanlı Programlama (2. sınıf) · **Repo:** https://github.com/semaelmahmud/AirportManagementApp
+> **Ders:** YMH219 – Nesne Tabanlı Programlama  
+> **Geliştirici:** Sema ELMAHMUD (250541618)  
+> **Fakülte / Bölüm:** Fırat Üniversitesi, Teknoloji Fakültesi, Yazılım Mühendisliği  
+> **Proje Yürütücüleri:** Dr. Öğr. Üyesi V. Cem BAYDOĞAN, Arş. Gör. Beyzanur DURMUŞ  
+> **GitHub Deposu:** https://github.com/semaelmahmud/AirportManagementApp
+
+---
+
+## 📄 Rapor Föyü / Proje Final Raporu
+
+> Projenin resmi final raporu (PDF): **[docs/AirportManagement-Rapor.pdf](docs/AirportManagement-Rapor.pdf)**  
+> *(Word sürümü: [docs/AirportManagement-Rapor.docx](docs/AirportManagement-Rapor.docx))*
+
+Fırat Üniversitesi Teknoloji Fakültesi Yazılım Mühendisliği Bölümü **YMH219** rapor şablonu temel alınarak hazırlanan final raporu; kapak, önsöz, özet, içindekiler, GANTT diyagramı, 5 UML diyagramı (kullanım durumu, sınıf, aktivite, sıralama, iletişim), mimari ve OOP eşleştirmesi, gerçek uygulama ekran görüntüleri, ER diyagramı ve tablo şemaları, ML.NET sonuçları, kabul testleri, eksiklik analizi, setup.exe kurulum ve teslim adımları, sonuç (artılar, eksiler, karşılaşılan zorluklar ve çözümleri), kaynaklar ve yapay zekâ kullanım beyanını içerir.
 
 ---
 
