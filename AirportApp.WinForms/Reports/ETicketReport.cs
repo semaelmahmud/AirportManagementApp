@@ -53,7 +53,8 @@ public class ETicketReport : XtraReport
         // --- QR kod: bilet no + uçuş + koltuk (kapıda okutulur) ---
         var qr = new XRBarCode
         {
-            Symbology = new QRCodeGenerator(),
+            // Byte modu: varsayılan AlphaNumeric mod "|" karakterini kabul etmediği için QR kod hiç çizilmiyordu.
+            Symbology = new QRCodeGenerator { CompactionMode = QRCodeCompactionMode.Byte },
             Text = $"{ticket.TicketNumber}|{f.FlightNumber}|{f.DepartureTime:yyyyMMddHHmm}|{ticket.SeatNumber}",
             AutoModule = true,
             ShowText = false,
