@@ -1,7 +1,7 @@
 ﻿namespace AirportApp.Data.Ml;
 
 /// <summary>
-/// Modellerin eğitim verisi: elle yazılmış 72 örnek geri bildirim cümlesi.
+/// Modellerin eğitim verisi: elle yazılmış örnek geri bildirim cümleleri.
 /// Her cümlenin duygusu (Olumlu/Olumsuz/Nötr) ve konusu (kategori) bellidir.
 /// Model bu örneklerden kelime kalıplarını öğrenir ve yeni cümleleri sınıflandırır.
 /// </summary>
@@ -95,5 +95,34 @@ public static class TrainingData
         new("Kayıp eşya bürosu nerede", Neutral, "Diğer"),
         new("Wi-Fi bağlantısı sürekli koptu", Negative, "Diğer"),
         new("Havalimanı genel olarak çok konforlu", Positive, "Diğer"),
+        // Ek örnekler: olumsuzluk ekleri (-medi, -madı), birden fazla sorun içeren uzun cümleler
+        new("Bagajım çok geç geldi ve kimse ilgilenmedi", Negative, "Bagaj"),
+        new("Valizim kırık geldi, çok kötü bir deneyimdi", Negative, "Bagaj"),
+        new("Bagajım saatlerce gelmedi ve görevliler yardım etmedi", Negative, "Bagaj"),
+        new("Valizimin sapı kopmuş, hiç memnun kalmadım", Negative, "Bagaj"),
+        new("Bagaj bandı bozuldu, bir saat bekledik", Negative, "Bagaj"),
+        new("Bagajım sağlam ve zamanında geldi, çok memnunum", Positive, "Bagaj"),
+        new("Bagaj teslimi çok hızlıydı, hiç beklemedik", Positive, "Bagaj"),
+        new("Personel hiç yardımcı olmadı ve çok ilgisizdi", Negative, "Personel"),
+        new("Görevli sorumu cevaplamadı ve beni başka yere gönderdi", Negative, "Personel"),
+        new("Personel kaba ve sabırsızdı, çok kötü davrandılar", Negative, "Personel"),
+        new("Görevli sorunumu hemen çözdü, çok memnun kaldım", Positive, "Personel"),
+        new("Personel çok ilgiliydi ve her şeyi açıkladı", Positive, "Personel"),
+        new("Uçuşum iptal edildi ve hiçbir açıklama yapılmadı", Negative, "Rötar"),
+        new("Uçak çok geç kalktı, toplantımı kaçırdım", Negative, "Rötar"),
+        new("Gecikme çok uzundu ve kimse bilgi vermedi", Negative, "Rötar"),
+        new("Uçuşumuz erken indi, harika bir yolculuktu", Positive, "Rötar"),
+        new("Check-in sistemi çalışmadı ve uçağı neredeyse kaçırdım", Negative, "Check-in"),
+        new("Check-in çok yavaştı ve görevli ilgilenmedi", Negative, "Check-in"),
+        new("Check-in işlemi beklediğimden çok daha kolaydı", Positive, "Check-in"),
+        new("Güvenlik görevlisi çok kaba davrandı ve eşyalarımı dağıttı", Negative, "Güvenlik"),
+        new("Güvenlikte çok bekledik ve sıra hiç ilerlemedi", Negative, "Güvenlik"),
+        new("Tuvaletler berbattı ve hiç temizlenmemişti", Negative, "Temizlik"),
+        new("Bekleme salonu kirli ve çok kötü kokuyordu", Negative, "Temizlik"),
+        new("Yemekler soğuktu ve fiyatlar çok yüksekti", Negative, "Yeme-İçme"),
+        new("Kafede sipariş ettiğim yemek hiç gelmedi", Negative, "Yeme-İçme"),
+        new("İnternet hiç çalışmadı ve şarj prizleri bozuktu", Negative, "Diğer"),
+        new("Her şey çok güzeldi, tekrar bu havalimanını tercih ederim", Positive, "Diğer"),
+        new("Hiç memnun kalmadım, bir daha gelmem", Negative, "Diğer"),
     };
 }
