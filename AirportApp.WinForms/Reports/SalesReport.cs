@@ -29,6 +29,9 @@ public class SalesReport : XtraReport
     public SalesReport(List<SalesRow> rows, DateTime from, DateTime to, string? preparedBy)
     {
         ReportUnit = ReportUnit.TenthsOfAMillimeter;
+        // Sayfa: A4, 15 mm kenar boşluğu → kullanılabilir genişlik 180 mm (içerik 165 mm, sayfaya sığar)
+        PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
+        Margins = new DevExpress.Drawing.DXMargins(150, 150, 150, 150);
         DisplayName = $"Satış Raporu {from:dd.MM.yyyy}-{to:dd.MM.yyyy}";
         DataSource = rows;   // rapor bu listeyi satır satır basar
 

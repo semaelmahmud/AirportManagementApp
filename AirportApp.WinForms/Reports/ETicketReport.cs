@@ -22,6 +22,9 @@ public class ETicketReport : XtraReport
     public ETicketReport(Ticket ticket)
     {
         ReportUnit = ReportUnit.TenthsOfAMillimeter;
+        // Sayfa: A4, 15 mm kenar boşluğu → kullanılabilir genişlik 180 mm (içerik 165 mm, sayfaya sığar)
+        PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
+        Margins = new DevExpress.Drawing.DXMargins(150, 150, 150, 150);
         DisplayName = $"E-Bilet {ticket.TicketNumber}";
 
         var detail = new DetailBand();
