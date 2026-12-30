@@ -17,7 +17,7 @@ public static class AiProviderFactory
                 if (string.IsNullOrWhiteSpace(key)) return new OfflineProvider();
                 return new ClaudeProvider(key, AppConfig.Get("Ai:Model") ?? "claude-haiku-5-5");
             case "ollama":
-                return new OllamaProvider(AppConfig.Get("Ai:OllamaUrl") ?? "http://localhost:11434",
+                return new OllamaProvider(AppConfig.Get("Ai:OllamaUrl") ?? "http://127.0.0.1:11434",
                                           AppConfig.Get("Ai:OllamaModel") ?? "llama3.2");
             default:
                 return new OfflineProvider();

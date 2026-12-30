@@ -15,20 +15,22 @@ public class OllamaProvider : IAiProvider
 
     public OllamaProvider(string baseUrl, string model)
     {
-        _baseUrl = baseUrl.TrimEnd('/');
+        // Windows'ta "localhost" önce IPv6 (::1) adresini dener; Ollama sadece 127.0.0.1'i dinlediği için
+        // bu deneme ~2 sn sürüp bağlantı kontrolünü zaman aşımına düşürüyordu. Doğrudan 127.0.0.1 kullanılır.
+        _baseUrl = baseUrl.TrimEnd('/').Replace("://localhost", "://127.0.0.1");
         _model = model;
     }
 
     public string Name => $"Ollama ({_model})";
     public bool IsModel => true;
 
-    /// <summary>Ollama'nın model listesini ister (en fazla 2 sn). Cevap geliyorsa Ollama çalışıyordur.</summary>
+    /// <summary>Ollama'nın model listesini ister (en fazla 5 sn). Cevap geliyorsa Ollama çalışıyordur.</summary>
     public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken)
     {
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(2));
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
             using var response = await Http.GetAsync($"{_baseUrl}/api/tags", timeout.Token);
             if (!response.IsSuccessStatusCode) return false;
             string json = await response.Content.ReadAsStringAsync(timeout.Token);
