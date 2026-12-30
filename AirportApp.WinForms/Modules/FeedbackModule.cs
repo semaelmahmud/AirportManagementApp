@@ -4,6 +4,7 @@ using AirportApp.Data.Repositories;
 using AirportApp.Data.Services;
 using AirportApp.Entities;
 using AirportApp.Entities.Enums;
+using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Editors;
 using AirportApp.WinForms.Forms;
 using AirportApp.WinForms.Localization;
@@ -68,12 +69,13 @@ public class FeedbackModule : CrudModule<Feedback>
         e.Value = $"{symbol} {L.T("ml." + analysis.Sentiment)}  %{analysis.SentimentConfidence * 100:0}";
     }
 
-    protected override IEnumerable<SimpleButton> ExtraButtons() => new[]
+    protected override IEnumerable<SimpleButton> ExtraButtons()
     {
-        AppTheme.Button("Yanıtla", (s, e) => Respond()),
-        AppTheme.Button("ML Modeli", (s, e) => ShowModelInfo()),
-        AppTheme.Button("✦ Yapay Zeka ile Özetle", (s, e) => _ = SummarizeAsync()),
-    };
+        // Yetki: şikayet/öneri/değerlendirmelere sadece yönetici yanıt verir.
+        if (Session.IsAdmin) yield return AppTheme.Button("Yanıtla", (s, e) => Respond());
+        yield return AppTheme.Button("ML Modeli", (s, e) => ShowModelInfo());
+        yield return AppTheme.Button("✦ Yapay Zeka ile Özetle", (s, e) => _ = SummarizeAsync());
+    }
 
     protected override string SummaryText(List<Feedback> items)
     {
@@ -106,6 +108,7 @@ public class FeedbackModule : CrudModule<Feedback>
 
     private void Respond()
     {
+        if (!Session.IsAdmin) return;   // kod tarafında da kontrol
         if (FocusedItem is not Feedback feedback) return;
         using var form = new RespondForm(feedback);
         if (form.ShowDialog(FindForm()) == DialogResult.OK) RefreshData();

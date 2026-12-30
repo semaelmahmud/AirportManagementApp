@@ -290,18 +290,22 @@ public class MainForm : XtraForm
 
         var people = AddGroup("menu.people");
         AddItem(people, "menu.passengers", "passengers");
-        AddItem(people, "menu.employees", "employees");
+        // Yetki: personel yönetimi, tanımlar ve raporlar sadece yöneticiye görünür.
+        if (Session.IsAdmin) AddItem(people, "menu.employees", "employees");
 
         var customer = AddGroup("menu.customer");
         AddItem(customer, "menu.feedback", "feedback");
         AddItem(customer, "menu.assistant", "assistant");
 
-        var definitions = AddGroup("menu.definitions");
-        AddItem(definitions, "menu.airports", "airports");
-        AddItem(definitions, "menu.airlines", "airlines");
+        if (Session.IsAdmin)
+        {
+            var definitions = AddGroup("menu.definitions");
+            AddItem(definitions, "menu.airports", "airports");
+            AddItem(definitions, "menu.airlines", "airlines");
 
-        var reports = AddGroup("menu.reports");
-        AddItem(reports, "menu.salesCharts", "reports");
+            var reports = AddGroup("menu.reports");
+            AddItem(reports, "menu.salesCharts", "reports");
+        }
 
         _menu.ElementClick += (s, e) =>
         {
@@ -324,10 +328,14 @@ public class MainForm : XtraForm
         _menuItems[moduleKey] = item;
     }
 
+    /// <summary>Sadece yöneticinin açabileceği ekranlar.</summary>
+    private static readonly HashSet<string> AdminOnlyKeys = new() { "employees", "airports", "airlines", "reports" };
+
     /// <summary>Anahtarı verilen ekranı açar ve menüde seçili gösterir.</summary>
     public void Navigate(string key)
     {
         if (!_factories.TryGetValue(key, out var create)) return;
+        if (AdminOnlyKeys.Contains(key) && !Session.IsAdmin) return;   // menü dışından da açılamasın
         _currentKey = key;
         ShowModule(create());
         // Asistan ekranında Yardım düğmesi gereksiz ve "Gönder" düğmesinin üstüne geliyordu.
