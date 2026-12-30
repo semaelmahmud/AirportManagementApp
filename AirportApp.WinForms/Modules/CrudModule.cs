@@ -57,8 +57,8 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
             Padding = AppTheme.P(0, 12, 0, 0),
         };
         buttons.Controls.Add(AppTheme.AccentButton(L.T("btn.new"), (s, e) => AddNew()));
-        buttons.Controls.Add(AppTheme.Button(L.T("btn.edit"), (s, e) => EditSelected()));
-        buttons.Controls.Add(AppTheme.Button(L.T("btn.delete"), (s, e) => DeleteSelected()));
+        if (AllowEdit) buttons.Controls.Add(AppTheme.Button(L.T("btn.edit"), (s, e) => EditSelected()));
+        if (AllowDelete) buttons.Controls.Add(AppTheme.Button(L.T("btn.delete"), (s, e) => DeleteSelected()));
         buttons.Controls.Add(AppTheme.Button(L.T("btn.refresh"), (s, e) => RefreshData()));
         foreach (var extra in ExtraButtons())   // alt sınıfın eklediği özel düğmeler
             buttons.Controls.Add(extra);
@@ -85,6 +85,12 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
     /// <summary>İsteğe bağlı: alt sınıfın üst çubuğa ekleyeceği ek düğmeler (örnek: "Yanıtla").</summary>
     protected virtual IEnumerable<SimpleButton> ExtraButtons() => Enumerable.Empty<SimpleButton>();
+
+    /// <summary>İsteğe bağlı: mevcut kayıt düzenlenebilir mi? (Yetki kontrolü için.)</summary>
+    protected virtual bool AllowEdit => true;
+
+    /// <summary>İsteğe bağlı: kayıt silinebilir mi? (Yetki kontrolü için.)</summary>
+    protected virtual bool AllowDelete => true;
 
     /// <summary>Tablonun altındaki özet yazısı. Varsayılan: "17 kayıt".</summary>
     protected virtual string SummaryText(List<T> items) => L.T("common.records", items.Count);
@@ -136,6 +142,7 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
     private void EditSelected()
     {
+        if (!AllowEdit) return;   // çift tıklama da engellensin
         if (SelectedItem is not T selected) return;
         try
         {
@@ -159,6 +166,7 @@ public abstract class CrudModule<T> : XtraUserControl where T : BaseEntity, new(
 
     private void DeleteSelected()
     {
+        if (!AllowDelete) return;
         if (SelectedItem is not T selected) return;
 
         var answer = XtraMessageBox.Show(FindForm(),

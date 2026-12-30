@@ -153,7 +153,7 @@ public class CheckInModule : XtraUserControl
         var f = t.Flight;
         // <b> kalın, <color> renk: DevExpress LabelControl basit HTML biçimlendirmeyi destekler.
         _info.Text =
-            $"<b><size=+4>{t.Passenger.FullName}</size></b>   •   Pasaport {t.Passenger.PassportNumber}<br>" +
+            $"<b><size=+4>{t.Passenger.FullName}</size></b>   •   Pasaport {Masking.PassportFor(t.Passenger.PassportNumber)}<br>" +
             $"<b>{f.FlightNumber}</b>  {f.Airline.Name}   •   {f.DepartureAirport.City} ({f.DepartureAirport.IataCode}) → " +
             $"{f.ArrivalAirport.City} ({f.ArrivalAirport.IataCode})<br>" +
             $"Kalkış <b>{f.DepartureTime:dd.MM.yyyy HH:mm}</b>   •   Kapı <b>{f.Gate ?? "-"}</b>   •   " +

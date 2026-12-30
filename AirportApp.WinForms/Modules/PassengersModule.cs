@@ -1,5 +1,6 @@
 ﻿using AirportApp.Data.Repositories;
 using AirportApp.Entities;
+using AirportApp.WinForms.Common;
 using AirportApp.WinForms.Editors;
 using AirportApp.WinForms.Localization;
 using DevExpress.Data;
@@ -27,7 +28,28 @@ public class PassengersModule : CrudModule<Passenger>
     protected override void CustomizeColumns(GridView view)
     {
         view.Columns[nameof(Passenger.LastName)].SortOrder = ColumnSortOrder.Ascending;
+
+        // Personel girişinde pasaport, e-posta ve telefon maskeli görünür (yönetici tam görür).
+        if (Masking.Enabled)
+        {
+            view.CustomColumnDisplayText += (s, e) =>
+            {
+                if (e.Value is not string text) return;
+                e.DisplayText = e.Column.FieldName switch
+                {
+                    nameof(Passenger.PassportNumber) => Masking.Passport(text),
+                    nameof(Passenger.Email) => Masking.Email(text),
+                    nameof(Passenger.Phone) => Masking.Phone(text),
+                    _ => e.DisplayText,
+                };
+            };
+        }
     }
+
+    // Düzenleme formu bilgileri tam gösterdiği için mevcut yolcuyu düzenleme/silme sadece yöneticide.
+    // Personel yeni yolcu ekleyebilir.
+    protected override bool AllowEdit => Session.IsAdmin;
+    protected override bool AllowDelete => Session.IsAdmin;
 
     protected override EditFormBase<Passenger> CreateEditor(Passenger entity, bool isNew) =>
         new PassengerEditForm(entity, isNew);

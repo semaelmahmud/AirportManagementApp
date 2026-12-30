@@ -123,7 +123,7 @@ public class TicketSaleModule : XtraUserControl
     {
         var passengers = new Repository<Passenger>().GetAll()
             .OrderBy(p => p.FirstName).ThenBy(p => p.LastName)
-            .Select(p => new PassengerOption(p.Id, $"{p.FullName}   ({p.PassportNumber})"))
+            .Select(p => new PassengerOption(p.Id, $"{p.FullName}   ({Masking.PassportFor(p.PassportNumber)})"))
             .ToList();
         EditorHelper.SetupLookUp(_passenger, passengers, nameof(PassengerOption.Id), nameof(PassengerOption.Text));
         if (selectId.HasValue) _passenger.EditValue = selectId.Value;
